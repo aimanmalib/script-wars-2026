@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Script Wars 2026 — five vanilla missions</title>
+  <meta name="description" content="Five Script Wars 2026 missions built in the 24-hour window with plain HTML, CSS and JavaScript. No frameworks, no libraries, no build step.">
+  <meta property="og:title" content="Script Wars 2026 — five vanilla missions">
+  <meta property="og:description" content="Five missions in plain HTML, CSS and JavaScript, tested in Chromium and WebKit.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="shared/base.css">
+  <link rel="stylesheet" href="assets/hub.css">
+  <script type="module" src="assets/hub.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#missions">Skip to missions</a>
+  <header class="top">
+    <a class="brand" href="./" aria-label="Script Wars 2026, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="7" fill="currentColor"/>
+        <path class="brand-cells" d="M6.5 4h4v4h-4zM11.5 4h4v4h-4zM16.5 4h4v4h-4zM21.5 4h4v4h-4zM6.5 9h4v4h-4zM6.5 14h4v4h-4zM11.5 14h4v4h-4zM16.5 14h4v4h-4zM21.5 14h4v4h-4zM21.5 19h4v4h-4zM6.5 24h4v4h-4zM11.5 24h4v4h-4zM16.5 24h4v4h-4zM21.5 24h4v4h-4z"/>
+      </svg>
+      <span class="brand-word">SW·26</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav">
+        <li><a href="#missions">Missions</a></li>
+        <li><a href="#built">How</a></li>
+        <li><a href="#checkpoints">Checkpoints</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Script Wars 2026 — five vanilla missions</h1>
+      <p class="lede">Built in the 24-hour window with plain HTML, CSS and JavaScript. No frameworks, no libraries, no build step.</p>
+      <figure class="board">
+        <canvas id="board" width="800" height="500" role="img" aria-label="Points board: 1,000 cells, one per point"></canvas>
+        <figcaption id="board-caption">1,000 points on the board, one cell per point.</figcaption>
+      </figure>
+    </section>
+
+    <section id="missions" class="block" aria-labelledby="missions-title">
+      <h2 id="missions-title">Missions</h2>
+      <ol class="missions" id="mission-list" aria-live="polite"></ol>
+      <noscript><p>Mission list needs JavaScript. Each mission folder in the repository has its own README.</p></noscript>
+    </section>
+
+    <section id="built" class="block" aria-labelledby="built-title">
+      <h2 id="built-title">How these were built</h2>
+      <ul class="facts" id="facts"></ul>
+    </section>
+
+    <section id="checkpoints" class="block" aria-labelledby="checkpoints-title">
+      <h2 id="checkpoints-title">Checkpoints</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="checkpoints-title">
+        <table class="cp">
+          <thead><tr><th scope="col">Mission</th><th scope="col">Checkpoint</th><th scope="col">Status</th><th scope="col">Test</th></tr></thead>
+          <tbody id="cp-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built for Script Wars 2026 (GeekHaven × OpenCode, IIIT Allahabad) · MIT licence · <a id="source-link" href="https://github.com/aimanmalib/script-wars-2026">source on GitHub</a></p>
+  </footer>
+</body>
+</html>

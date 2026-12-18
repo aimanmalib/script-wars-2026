@@ -1,0 +1,13 @@
+{
+  "event": "Script Wars 2026",
+  "kickoff_iso": "2026-12-20T00:00:00+05:30",
+  "kickoff_label": "20 December 2026, 00:00 IST",
+  "repo_url": "https://github.com/aimanmalib/script-wars-2026",
+  "missions": [
+    { "id": "easy-a", "tier": "Easy", "points": 100, "title": "", "summary": "", "folder": "", "shot": "", "checkpoints": [] },
+    { "id": "easy-b", "tier": "Easy", "points": 100, "title": "", "summary": "", "folder": "", "shot": "", "checkpoints": [] },
+    { "id": "moderate-a", "tier": "Moderate", "points": 200, "title": "", "summary": "", "folder": "", "shot": "", "checkpoints": [] },
+    { "id": "moderate-b", "tier": "Moderate", "points": 200, "title": "", "summary": "", "folder": "", "shot": "", "checkpoints": [] },
+    { "id": "difficult", "tier": "Difficult", "points": 400, "title": "", "summary": "", "folder": "", "shot": "", "checkpoints": [] }
+  ]
+}

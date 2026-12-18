@@ -1,0 +1,54 @@
+{
+ "passed": 23,
+ "failed": 0,
+ "skipped": 0,
+ "pending": 0,
+ "configs": 4,
+ "setups": [
+  "Chromium 1280×800",
+  "Chromium 768×1024",
+  "Chromium 360×740",
+  "WebKit iPhone 13"
+ ],
+ "console_errors": 0,
+ "files": {
+  "tests/test_00_contoh.py": {
+   "passed": 8
+  },
+  "tests/test_hub.py": {
+   "passed": 12
+  },
+  "tests/test_semak_vanilla.py": {
+   "passed": 3
+  }
+ },
+ "cells": {
+  "tests/test_00_contoh.py|chromium-1280": {
+   "passed": 2
+  },
+  "tests/test_00_contoh.py|chromium-360": {
+   "passed": 2
+  },
+  "tests/test_00_contoh.py|chromium-768": {
+   "passed": 2
+  },
+  "tests/test_00_contoh.py|webkit-iphone13": {
+   "passed": 2
+  },
+  "tests/test_hub.py|chromium-1280": {
+   "passed": 3
+  },
+  "tests/test_hub.py|chromium-360": {
+   "passed": 3
+  },
+  "tests/test_hub.py|chromium-768": {
+   "passed": 3
+  },
+  "tests/test_hub.py|webkit-iphone13": {
+   "passed": 3
+  },
+  "tests/test_semak_vanilla.py|-": {
+   "passed": 3
+  }
+ }
+}

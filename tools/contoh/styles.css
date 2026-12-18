@@ -1,0 +1,14 @@
+.wrap { max-width: 36rem; margin: 0 auto; padding: var(--s6) var(--s4); }
+h1 { font-size: 2rem; letter-spacing: -0.02em; }
+.hint { color: var(--muted); margin-top: var(--s2); }
+form { margin-top: var(--s5); display: grid; gap: var(--s2); }
+label { font-weight: 600; }
+.row { display: flex; gap: var(--s2); }
+input { flex: 1; min-width: 0; padding-inline: var(--s3); border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+input[aria-invalid="true"] { border-color: var(--danger); }
+button { padding-inline: var(--s4); border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.error { color: var(--danger); }
+.list { list-style: none; padding: 0; margin-top: var(--s5); display: grid; gap: var(--s2); }
+.list label { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); font-weight: 400; }
+.list input { flex: none; width: 22px; height: 22px; min-height: 0; accent-color: var(--accent); }
+.empty { color: var(--muted); margin-top: var(--s5); }

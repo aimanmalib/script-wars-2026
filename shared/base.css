@@ -1,0 +1,35 @@
+/* Minimal reset + accessible defaults. Written for this repo; no third-party CSS. */
+@import url("./tokens.css");
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 1rem/1.55 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+img, svg, canvas, video, picture { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button, [role="button"], a, input, select, textarea, summary { min-height: var(--tap); }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+a { color: inherit; text-underline-offset: 0.2em; }
+h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
+p { max-width: var(--measure); text-wrap: pretty; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link { position: absolute; left: var(--s4); top: -100px; padding: var(--s3) var(--s4); background: var(--fg); color: var(--bg); z-index: 10; }
+.skip-link:focus { top: var(--s4); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}

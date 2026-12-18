@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toolkit sample — packing list</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Packing list</h1>
+    <p class="hint">A toolkit sample used to prove the test harness before the event. Not a mission.</p>
+    <form id="add-form" novalidate>
+      <label for="item">Item</label>
+      <div class="row">
+        <input id="item" name="item" autocomplete="off" aria-describedby="item-error" required maxlength="60">
+        <button type="submit">Add item</button>
+      </div>
+      <p id="item-error" class="error" role="alert" hidden></p>
+    </form>
+    <ul id="list" class="list" aria-label="Items"></ul>
+    <p id="empty" class="empty">Nothing packed yet. Add the first item above.</p>
+  </main>
+</body>
+</html>
