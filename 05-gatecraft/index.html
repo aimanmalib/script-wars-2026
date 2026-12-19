@@ -24,11 +24,37 @@
   <div class="file-notice" role="note">
     <p><strong>Open this page through a local web server.</strong> Browsers do not load ES modules from <code>file://</code>, so the page cannot start from disk. From the repository folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/05-gatecraft/</code>.</p>
   </div>
-  <main class="wrap">
-    <p><a href="../">All missions</a></p>
-    <h1>GateCraft (Lite)</h1>
-    <p class="hint">A logic gate workbench: place and wire gates, run feedback circuits tick by tick, save and load them as JSON.</p>
-    <p id="status" class="status" role="status">This mission is being built. Each checkpoint appears here once its tests pass.</p>
+  <a class="skip-link" href="#bench">Skip to the circuit board</a>
+  <header class="head">
+    <a class="back" href="../">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      All missions
+    </a>
+    <h1>GateCraft</h1>
+    <p class="lede">A logic bench on a fixed grid. Drop in gates, switches and lamps, wire an output to an input, and watch the signal run through tick by tick.</p>
+  </header>
+  <main class="lab">
+    <section class="tools" aria-label="Parts and editing">
+      <div class="bin" id="bin" role="group" aria-label="Add a part"></div>
+      <button type="button" id="delete" class="ghost" disabled aria-keyshortcuts="Delete">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Delete part
+      </button>
+    </section>
+    <div class="bench-wrap">
+      <div class="readout" aria-label="Board totals">
+        <span><b id="count-parts">0</b> parts</span>
+        <span><b id="count-wires">0</b> wires</span>
+        <span><b id="count-ticks">0</b> ticks</span>
+        <span class="legend" aria-hidden="true"><i class="sw sw-hi"></i>1 high <i class="sw sw-lo"></i>0 low</span>
+      </div>
+      <div class="bench" id="bench" tabindex="-1">
+        <svg id="board" class="board" role="group" aria-label="Circuit board, 48 by 30 grid" aria-describedby="keys"></svg>
+        <p class="empty" id="empty">The board is empty. Add a part from the bin to start a circuit.</p>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p class="keys" id="keys">Drag a part to move it. Click a wire to delete it. Keyboard: <kbd>Tab</kbd> to a part, arrow keys move it, <kbd>W</kbd> starts a wire from its output, then on the target part <kbd>Enter</kbd>, <kbd>1</kbd> or <kbd>2</kbd> picks the input. <kbd>Space</kbd> flips a toggle, <kbd>U</kbd> removes the wires into a part, <kbd>Delete</kbd> deletes it, <kbd>Esc</kbd> cancels.</p>
+    </div>
   </main>
 </body>
 </html>
