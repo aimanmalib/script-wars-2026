@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Capture README screenshots of a mission from the real page (development only — not shipped).
+
+    python3 tools/shots.py 04-logstream-50k --search timeout
+
+Writes <mission>/assets/desktop-light.jpg, desktop-dark.jpg (Chromium 1280x800) and phone-dark.jpg (WebKit iPhone 13).
+With --search, types the text into #q and presses Next match before the capture.
+"""
+from __future__ import annotations
+
+import argparse
+import functools
+import http.server
+import threading
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mission")
+    ap.add_argument("--search", default="")
+    ap.add_argument("--wait", type=int, default=2500, help="ms to let the page stream before the capture")
+    args = ap.parse_args()
+    out = ROOT / args.mission / "assets"
+    out.mkdir(exist_ok=True)
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_address[1]}/{args.mission}/"
+    shots = [("desktop-light", "chromium", {"viewport": {"width": 1280, "height": 800}}, "light"),
+             ("desktop-dark", "chromium", {"viewport": {"width": 1280, "height": 800}}, "dark"),
+             ("phone-dark", "webkit", "iPhone 13", "dark")]
+    with sync_playwright() as p:
+        for name, engine, opts, scheme in shots:
+            ctx_opts = dict(p.devices[opts]) if isinstance(opts, str) else dict(opts)
+            ctx_opts.pop("default_browser_type", None)
+            browser = getattr(p, engine).launch()
+            page = browser.new_context(color_scheme=scheme, **ctx_opts).new_page()
+            page.goto(url, wait_until="networkidle")
+            page.wait_for_selector("html[data-ready]", timeout=20000)
+            page.wait_for_timeout(args.wait)
+            if args.search:
+                page.locator("#q").fill(args.search)
+                page.wait_for_timeout(400)
+                page.locator("#next").click()
+                page.wait_for_timeout(300)
+            page.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=82, full_page=name.startswith("phone"))
+            browser.close()
+            print(out / f"{name}.jpg")
+    server.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
