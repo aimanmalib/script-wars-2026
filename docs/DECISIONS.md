@@ -52,3 +52,19 @@ The LogStream brief says to connect to a "provided starter generator.js", but th
 file. Until the organisers publish one, the mission ships its own generator module with the same job (50,000 initial
 logs, then 25 per second, levels INFO, WARN, ERROR and DEBUG) behind a small interface, so a provided file can replace
 it without touching the viewer.
+
+## D10 — Build order follows points per hour
+
+All five missions get built, but if time runs short the order decides what is left out, so missions are built in order
+of expected points per hour, estimated from each brief's user stories and checkpoints:
+
+| Mission | Points | Estimated hours | Points per hour |
+|---|---|---|---|
+| 04 LogStream 50K | 200 | 2.25 | 89 |
+| 03 PortalTab | 200 | 2.5 | 80 |
+| 05 GateCraft | 400 | 5 | 80 |
+| 01 CadenceLock | 100 | 1.5 | 67 |
+| 02 PixelReplay | 100 | 1.5 | 67 |
+
+GateCraft ties PortalTab on the estimate but carries the most risk of running over, so it follows PortalTab.
+Within GateCraft, checkpoints are built in order (CP1, CP2, CP3), each committed on its own.
