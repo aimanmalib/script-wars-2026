@@ -1,5 +1,5 @@
 {
- "passed": 98,
+ "passed": 102,
  "failed": 0,
  "skipped": 184,
  "pending": 184,
@@ -26,7 +26,7 @@
    "skipped": 44
   },
   "tests/test_04_logstream_50k.py": {
-   "passed": 44
+   "passed": 48
   },
   "tests/test_05_gatecraft.py": {
    "skipped": 48
@@ -64,16 +64,16 @@
    "skipped": 44
   },
   "tests/test_04_logstream_50k.py|chromium-1280": {
-   "passed": 11
+   "passed": 12
   },
   "tests/test_04_logstream_50k.py|chromium-360": {
-   "passed": 11
+   "passed": 12
   },
   "tests/test_04_logstream_50k.py|chromium-768": {
-   "passed": 11
+   "passed": 12
   },
   "tests/test_04_logstream_50k.py|webkit-iphone13": {
-   "passed": 11
+   "passed": 12
   },
   "tests/test_05_gatecraft.py|-": {
    "skipped": 48
