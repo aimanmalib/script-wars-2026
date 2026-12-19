@@ -1,8 +1,8 @@
 {
- "passed": 102,
+ "passed": 146,
  "failed": 0,
- "skipped": 184,
- "pending": 184,
+ "skipped": 140,
+ "pending": 140,
  "skipped_other": 0,
  "configs": 4,
  "setups": [
@@ -23,7 +23,7 @@
    "skipped": 44
   },
   "tests/test_03_portal_tab.py": {
-   "skipped": 44
+   "passed": 44
   },
   "tests/test_04_logstream_50k.py": {
    "passed": 48
@@ -60,8 +60,17 @@
   "tests/test_02_pixel_replay.py|-": {
    "skipped": 44
   },
-  "tests/test_03_portal_tab.py|-": {
-   "skipped": 44
+  "tests/test_03_portal_tab.py|chromium-1280": {
+   "passed": 11
+  },
+  "tests/test_03_portal_tab.py|chromium-360": {
+   "passed": 11
+  },
+  "tests/test_03_portal_tab.py|chromium-768": {
+   "passed": 11
+  },
+  "tests/test_03_portal_tab.py|webkit-iphone13": {
+   "passed": 11
   },
   "tests/test_04_logstream_50k.py|chromium-1280": {
    "passed": 12
