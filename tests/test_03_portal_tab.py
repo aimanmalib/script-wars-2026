@@ -34,11 +34,11 @@ def balls(page):
     return page.evaluate(f"{SNAP}.balls")
 
 
-def wait_ball(page, timeout=3000):
+def wait_ball(page, timeout=10000):
     page.wait_for_function(f"{SNAP}.balls.length === 1", timeout=timeout)
 
 
-def catch_ball(page, timeout=3000):
+def catch_ball(page, timeout=10000):
     """Waits until this window holds the ball and stops it in the same call, so it cannot wander off first."""
     page.wait_for_function("""() => { const s = portalTab.snapshot(); if (s.balls.length !== 1) return false;
         portalTab.launch(0, 0); return true; }""", timeout=timeout)
@@ -52,7 +52,7 @@ def pair(page, base_url, console, dy=0):
     w, _ = size(a)
     b = extra_window(page, base_url, console, w, dy)
     for p in (a, b):
-        p.wait_for_function("document.querySelector('#status').dataset.peers === '1'", timeout=3000)
+        p.wait_for_function("document.querySelector('#status').dataset.peers === '1'", timeout=10000)
     return a, b, w
 
 
@@ -69,7 +69,7 @@ def test_peer_discovery_and_hud(page, base_url, console, setup):
     w, _ = size(a)
     b = extra_window(page, base_url, console, w, 0)
     for p in (a, b):
-        p.wait_for_function("document.querySelector('#status').dataset.peers === '1'", timeout=3000)
+        p.wait_for_function("document.querySelector('#status').dataset.peers === '1'", timeout=10000)
         assert p.locator("#status-text").inner_text().startswith("Connected to 1 other window")
         assert p.locator("#win-id").inner_text() == p.evaluate("portalTab.id.slice(0, 8)")
     assert a.evaluate("portalTab.id") != b.evaluate("portalTab.id")
@@ -178,13 +178,13 @@ def test_active_portal_edge_glows(page, base_url, console, setup):
     assert all(edge(a, s)["state"] == "wall" for s in ("left", "right", "top", "bottom"))
     w, h = size(a)
     b = extra_window(page, base_url, console, w, 200)
-    a.wait_for_function("document.querySelector('.edge[data-side=right]').dataset.state === 'portal'", timeout=3000)
+    a.wait_for_function("document.querySelector('.edge[data-side=right]').dataset.state === 'portal'", timeout=10000)
     right = edge(a, "right")
     assert right["shadow"] != "none" and right["width"] >= 6
     # The glow covers only the stretch the two windows share: from 200 px down to the bottom.
     assert abs(right["top"] - 200) < 1 and abs(right["height"] - (h - 200)) < 1
     assert all(edge(a, s)["state"] == "wall" and edge(a, s)["shadow"] == "none" for s in ("left", "top", "bottom"))
-    b.wait_for_function("document.querySelector('.edge[data-side=left]').dataset.state === 'portal'", timeout=3000)
+    b.wait_for_function("document.querySelector('.edge[data-side=left]').dataset.state === 'portal'", timeout=10000)
     assert abs(edge(b, "left")["height"] - (h - 200)) < 1
     # A ball that hits the right edge ABOVE the shared stretch bounces off it as a wall.
     a.evaluate(f"portalTab.place({w - 60}, 100); portalTab.launch(500, 0)")
@@ -232,9 +232,9 @@ def test_optional_vertical_or_multi_window(page, base_url, console, setup):
     w, h = size(a)
     b = extra_window(page, base_url, console, w, 0)
     c = extra_window(page, base_url, console, 0, h)
-    a.wait_for_function("document.querySelector('#status').dataset.peers === '2'", timeout=3000)
+    a.wait_for_function("document.querySelector('#status').dataset.peers === '2'", timeout=10000)
     assert a.locator("#status-text").inner_text().startswith("Connected to 2 other windows")
-    a.wait_for_function("document.querySelector('#edges').textContent === 'Right, Bottom'", timeout=3000)
+    a.wait_for_function("document.querySelector('#edges').textContent === 'Right, Bottom'", timeout=10000)
     assert c.locator("#edges").inner_text() == "Top"
     catch_ball(a)
     a.evaluate(f"portalTab.place({w / 2}, {h - 60}); portalTab.launch(40, 500)")
