@@ -3,7 +3,7 @@
 Product and engineering decisions for this repository, newest last. A later decision that replaces an earlier one says
 so with a `Replaces:` line; earlier entries are not edited.
 
-## D1 — Hand-written, not started from an app template or framework scaffold
+## D1 — No app template or framework scaffold: every file is source that ships as it is
 
 Event rules require pure vanilla HTML/CSS/JS with no build step and no external UI libraries, so nothing here comes
 from an app template, starter kit or framework scaffold. Every file is written for this repository.

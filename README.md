@@ -65,7 +65,7 @@ exception, a failed request or any HTTP status of 400 or more fails the test. Th
 ## Constraints kept
 
 - Pure vanilla HTML, CSS and JavaScript; native ES modules; no package manager, CDN, web font or icon set.
-- System font stack; icons are hand-drawn inline SVG.
+- System font stack; every icon is inline SVG kept in this repository, with no icon set.
 - Responsive from 360 px, keyboard reachable, visible focus, colour contrast of at least 4.5:1, `prefers-reduced-motion`
   respected.
 - User input is rendered with `textContent`, never parsed as HTML. `localStorage` is used only where a brief asks for

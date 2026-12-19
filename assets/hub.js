@@ -13,7 +13,7 @@ const STRINGS = {
   done: "Done",
   todo: "Not yet",
   facts: [
-    "Zero dependencies: every file is hand-written HTML, CSS or JavaScript.",
+    "Zero dependencies: every file is plain HTML, CSS or JavaScript, served as written.",
     "Native ES modules served straight from each folder; there is no bundler or build step.",
     "Tested in Chromium at 360, 768 and 1280 px and in WebKit on an iPhone 13 profile.",
   ],
