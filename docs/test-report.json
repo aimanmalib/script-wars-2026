@@ -1,8 +1,8 @@
 {
- "passed": 146,
+ "passed": 166,
  "failed": 0,
- "skipped": 140,
- "pending": 140,
+ "skipped": 120,
+ "pending": 120,
  "skipped_other": 0,
  "configs": 4,
  "setups": [
@@ -29,7 +29,8 @@
    "passed": 48
   },
   "tests/test_05_gatecraft.py": {
-   "skipped": 48
+   "passed": 20,
+   "skipped": 28
   },
   "tests/test_file_protocol.py": {
    "passed": 29
@@ -85,7 +86,19 @@
    "passed": 12
   },
   "tests/test_05_gatecraft.py|-": {
-   "skipped": 48
+   "skipped": 28
+  },
+  "tests/test_05_gatecraft.py|chromium-1280": {
+   "passed": 5
+  },
+  "tests/test_05_gatecraft.py|chromium-360": {
+   "passed": 5
+  },
+  "tests/test_05_gatecraft.py|chromium-768": {
+   "passed": 5
+  },
+  "tests/test_05_gatecraft.py|webkit-iphone13": {
+   "passed": 5
   },
   "tests/test_file_protocol.py|-": {
    "passed": 1
