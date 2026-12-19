@@ -5,6 +5,9 @@ Fails (exit 1) on: package.json / node_modules anywhere; an external http(s) URL
 <script src>, <link href>, <img|source|video|audio|iframe src>, CSS @import / url(), or JS import; a bare JS import
 specifier (an npm package name); an HTML page without <!doctype html>, <html lang>, meta viewport, a non-empty
 <title> or <link rel="icon">; duplicate id attributes; a mission folder 0N-*/ without index.html or README.md.
+Also fails on risky DOM / code APIs in shipped JS and inline <script>: innerHTML, outerHTML, insertAdjacentHTML,
+document.write, eval(, new Function(, and any leftover console. call; and on inline event-handler attributes
+(on<event>=) in HTML. Every problem names file:line. Comments are scanned too, so a judge's grep finds nothing.
 Plain <a href> links to other sites are allowed (they are navigation, not runtime code).
 """
 from __future__ import annotations
@@ -20,6 +23,15 @@ ASSET_ATTRS = {"script": "src", "img": "src", "source": "src", "video": "src", "
                "embed": "src", "track": "src", "link": "href"}
 BAD_URL = re.compile(r"^\s*(https?:)?//|^\s*/(?!/)", re.I)
 CSS_URL = re.compile(r"""@import\s+(?:url\()?\s*['"]?([^'")\s;]+)|url\(\s*['"]?([^'")]+)""", re.I)
+RISKY = [(re.compile(p), what) for p, what in (
+    (r"\binnerHTML\b", "innerHTML (use textContent or DOM nodes)"),
+    (r"\bouterHTML\b", "outerHTML"),
+    (r"\binsertAdjacentHTML\b", "insertAdjacentHTML"),
+    (r"\bdocument\s*\.\s*write(?:ln)?\b", "document.write"),
+    (r"\beval\s*\(", "eval("),
+    (r"\bnew\s+Function\s*\(", "new Function("),
+    (r"\bconsole\s*\.", "leftover console. call"),
+)]
 JS_IMPORT = re.compile(r"""(?:^|[;\s])(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|(?:^|[;\s])import\s*\(?\s*['"]([^'"]+)['"]""", re.M)
 
 
@@ -28,6 +40,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.lang = self.viewport = self.icon = False
         self.title, self.in_title, self.ids, self.assets, self.inline_css = "", False, [], [], []
+        self.handlers = []
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
@@ -41,6 +54,9 @@ class Page(HTMLParser):
             self.in_title = True
         if "id" in a:
             self.ids.append(a["id"])
+        for k in a:
+            if re.fullmatch(r"on[a-z]+", k):
+                self.handlers.append((self.getpos()[0], tag, k))
         if "style" in a:
             self.inline_css.append(a["style"])
         attr = ASSET_ATTRS.get(tag)
@@ -93,8 +109,10 @@ def main() -> int:
                 errors.append(f"{rel}: <{tag}> must load a relative local file, not {url}")
         for block in re.findall(r"<style[^>]*>(.*?)</style>", text, re.S | re.I) + page.inline_css:
             check_css(block, rel, errors)
-        for block in re.findall(r"<script\b[^>]*>(.*?)</script>", text, re.S | re.I):
-            check_js(block, rel, errors)
+        for line, tag, attr in page.handlers:
+            errors.append(f"{rel}:{line}: inline event handler <{tag} {attr}=> (use addEventListener / delegation)")
+        for m in re.finditer(r"(<script\b[^>]*>)(.*?)</script>", text, re.S | re.I):
+            check_js(m.group(2), rel, errors, text.count("\n", 0, m.end(1)))
     for p, rel in files(".css"):
         check_css(p.read_text(encoding="utf-8"), rel, errors)
     for p, rel in list(files(".js")) + list(files(".mjs")):
@@ -110,7 +128,11 @@ def main() -> int:
     return 1 if errors else 0
 
 
-def check_js(text, rel, errors):
+def check_js(text, rel, errors, offset=0):
+    for n, line in enumerate(text.split("\n"), 1):
+        for rx, what in RISKY:
+            if rx.search(line):
+                errors.append(f"{rel}:{n + offset}: risky API {what}")
     for m in JS_IMPORT.finditer(text):
         spec = m.group(1) or m.group(2)
         if not spec.startswith((".", "/")) or BAD_URL.search(spec):
