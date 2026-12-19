@@ -1,8 +1,8 @@
 <p align="center"><img src="assets/logo.svg" alt="Script Wars 2026 hub mark" width="72" height="72"></p>
 
-<h1 align="center">Script Wars 2026 — five vanilla missions</h1>
+<h1 align="center">Script Wars 2026: five vanilla missions</h1>
 
-<p align="center"><b>Five frontend missions in plain HTML, CSS and JavaScript, each acceptance criterion backed by a browser test.</b></p>
+<p align="center"><b>Five frontend missions in plain HTML, CSS and JavaScript, each acceptance criterion backed by a browser test that runs in 4 setups: Chromium at 3 widths and WebKit on an iPhone 13 profile.</b></p>
 
 <p align="center"><img src="assets/zero-deps-badge.svg" alt="dependencies: zero, vanilla" width="178" height="20"></p>
 
@@ -14,7 +14,7 @@ Solutions for **Script Wars 2026** (GeekHaven × OpenCode, IIIT Allahabad): five
 Moderate and one Difficult, built in the 24-hour window with plain HTML, CSS and JavaScript. No frameworks, no
 libraries, no build step. The live hub is published on GitHub Pages when the repository opens.
 
-## What a judge can check in two minutes
+## For judges: what to check in two minutes
 
 1. Open the live hub. Every mission has a row with its tier, points, a one-line summary, a **Live demo** button and a
    **Code** button that opens its folder.
@@ -49,7 +49,7 @@ Pages path `/script-wars-2026/`.
 
 ## Testing
 
-Development only — none of this ships to the browser. Needs Python 3 with `pytest` and Playwright (Chromium + WebKit).
+Development only: none of this ships to the browser. Needs Python 3 with `pytest` and Playwright (Chromium + WebKit).
 
 ```bash
 python3 tools/semak_vanilla.py   # static check: no external scripts, styles or imports; page meta; unique ids
@@ -81,7 +81,7 @@ each module, colours and spacing come from `shared/tokens.css`, and no file grow
 read two ways, the build supports both readings where it can, otherwise the most literal one, and the choice is
 written under "Assumptions" in that mission's README.
 
-## Known limitations
+## Limitations
 
 - Mission folders appear only after kickoff; until then the hub shows each tier as waiting for its brief.
 - Tests run on desktop engines with device profiles. They emulate an iPhone 13 screen and touch input but are not a
