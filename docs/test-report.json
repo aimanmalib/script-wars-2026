@@ -1,8 +1,9 @@
 {
- "passed": 40,
+ "passed": 32,
  "failed": 0,
  "skipped": 0,
  "pending": 0,
+ "skipped_other": 0,
  "configs": 4,
  "setups": [
   "Chromium 1280×800",
@@ -16,7 +17,7 @@
    "passed": 8
   },
   "tests/test_file_protocol.py": {
-   "passed": 17
+   "passed": 9
   },
   "tests/test_hub.py": {
    "passed": 12
@@ -42,12 +43,6 @@
    "passed": 1
   },
   "tests/test_file_protocol.py|chromium-1280": {
-   "passed": 4
-  },
-  "tests/test_file_protocol.py|chromium-360": {
-   "passed": 4
-  },
-  "tests/test_file_protocol.py|chromium-768": {
    "passed": 4
   },
   "tests/test_file_protocol.py|webkit-iphone13": {

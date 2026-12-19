@@ -43,16 +43,19 @@ def summarise(results: list[dict]) -> dict:
     totals, console = Counter(), 0
     for r in results:
         if r["when"] == "teardown" and r["outcome"] == "failed":
+            f = r["nodeid"].split("::")[0]
             totals["failed"] += 1  # console / network problem found after the test body passed
-            per_file[r["nodeid"].split("::")[0]]["failed"] += 1
+            per_file[f]["failed"] += 1
+            per_cell[(f, r["setup"] or "-")]["failed"] += 1
+            console += r.get("console_problems", 0) or 0  # counted at teardown, after the body ran
             continue
         f = r["nodeid"].split("::")[0]
         per_file[f][r["outcome"]] += 1
         per_cell[(f, r["setup"] or "-")][r["outcome"]] += 1
         totals[r["outcome"]] += 1
-        console += r.get("console_problems", 0) or 0
     pending = sum(1 for r in results if r["outcome"] == "skipped" and "pending" in r.get("skip_reason", ""))
     return {"passed": totals["passed"], "failed": totals["failed"], "skipped": totals["skipped"], "pending": pending,
+            "skipped_other": totals["skipped"] - pending,
             "configs": len(SETUPS), "setups": [SETUP_LABEL[s] for s in SETUPS], "console_errors": console,
             "files": {f: dict(c) for f, c in sorted(per_file.items())},
             "cells": {f"{f}|{s}": dict(c) for (f, s), c in sorted(per_cell.items())}}
@@ -68,7 +71,8 @@ def write_report(summary: dict) -> None:
         "",
         f"- Checks passed: **{summary['passed']}**",
         f"- Checks failed: **{summary['failed']}**",
-        f"- Skipped (mission not built yet): **{summary['skipped']}**",
+        f"- Skipped (mission not built yet): **{summary['pending']}**",
+        f"- Skipped for any other reason: **{summary['skipped_other']}**",
         f"- Console errors, warnings and failed requests: **{summary['console_errors']}**",
         f"- Browser setups: {', '.join(summary['setups'])}",
         "",
@@ -83,7 +87,10 @@ def write_report(summary: dict) -> None:
             continue
         cells = []
         for s in SETUPS:
-            c = summary["cells"].get(f"{f}|{s}", {})
+            c = summary["cells"].get(f"{f}|{s}")
+            if c is None:
+                cells.append("not run")
+                continue
             txt = f"{c.get('passed', 0)} passed"
             if c.get("failed"):
                 txt += f", {c['failed']} failed"
@@ -91,6 +98,7 @@ def write_report(summary: dict) -> None:
                 txt += f", {c['skipped']} skipped"
             cells.append(txt)
         lines.append(f"| `{f}` | " + " | ".join(cells) + " |")
+    lines += ["", "\"not run\" means the file does not collect tests for that setup (the file:// checks run once per engine)."]
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs/test-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (ROOT / "docs/test-report.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
