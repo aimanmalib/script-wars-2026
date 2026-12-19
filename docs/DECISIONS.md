@@ -39,3 +39,16 @@ drawn on a canvas with a single load-time reveal that is skipped under `prefers-
 ## D7 — System fonts
 
 Web fonts would be an external dependency, so text uses the platform's system font stack.
+
+## D8 — Mission folders follow the event's task URLs
+
+Folders are `01-cadence-lock`, `02-pixel-replay`, `03-portal-tab`, `04-logstream-50k` and `05-gatecraft`: the order and
+slugs of the event's task pages, so a judge can match each folder to its brief at a glance. Each brief is copied verbatim
+into `docs/brief/` with its source URL and fetch time, and every user story maps to one named test.
+
+## D9 — LogStream log source
+
+The LogStream brief says to connect to a "provided starter generator.js", but the published task page links no such
+file. Until the organisers publish one, the mission ships its own generator module with the same job (50,000 initial
+logs, then 25 per second, levels INFO, WARN, ERROR and DEBUG) behind a small interface, so a provided file can replace
+it without touching the viewer.

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogStream 50K (Lite) · Script Wars 2026</title>
+  <meta name="description" content="A log inspector that scrolls 50,000 lines plus a live stream while never drawing more than 60 rows.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // ES modules do not load from file://. Load the app only over http(s); show a notice otherwise.
+    if (location.protocol === 'file:') {
+      document.documentElement.setAttribute('data-file', '');
+    } else {
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'app.js';
+      document.head.appendChild(s);
+    }
+  </script>
+</head>
+<body>
+  <div class="file-notice" role="note">
+    <p><strong>Open this page through a local web server.</strong> Browsers do not load ES modules from <code>file://</code>, so the page cannot start from disk. From the repository folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/04-logstream-50k/</code>.</p>
+  </div>
+  <main class="wrap">
+    <p><a href="../">All missions</a></p>
+    <h1>LogStream 50K (Lite)</h1>
+    <p class="hint">A log inspector that scrolls 50,000 lines plus a live stream while never drawing more than 60 rows.</p>
+    <p id="status" class="status" role="status">This mission is being built. Each checkpoint appears here once its tests pass.</p>
+  </main>
+</body>
+</html>

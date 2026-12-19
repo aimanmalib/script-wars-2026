@@ -4,9 +4,9 @@ Written by `python3 tools/uji.py --semua`; do not edit by hand. Every test runs 
 against a local server that mirrors the GitHub Pages path. A console error or warning, an uncaught exception,
 a failed request or an HTTP status of 400 or more fails the test.
 
-- Checks passed: **32**
+- Checks passed: **52**
 - Checks failed: **0**
-- Skipped (mission not built yet): **0**
+- Skipped (mission not built yet): **228**
 - Skipped for any other reason: **0**
 - Console errors, warnings and failed requests: **0**
 - Browser setups: Chromium 1280×800, Chromium 768×1024, Chromium 360×740, WebKit iPhone 13
@@ -14,7 +14,12 @@ a failed request or an HTTP status of 400 or more fails the test.
 | Test file | Chromium 1280×800 | Chromium 768×1024 | Chromium 360×740 | WebKit iPhone 13 |
 |---|---|---|---|---|
 | `tests/test_00_contoh.py` | 2 passed | 2 passed | 2 passed | 2 passed |
-| `tests/test_file_protocol.py` | 4 passed | not run | not run | 4 passed |
+| `tests/test_01_cadence_lock.py` | 0 passed, 0 failed (static, no browser) | | | |
+| `tests/test_02_pixel_replay.py` | 0 passed, 0 failed (static, no browser) | | | |
+| `tests/test_03_portal_tab.py` | 0 passed, 0 failed (static, no browser) | | | |
+| `tests/test_04_logstream_50k.py` | 0 passed, 0 failed (static, no browser) | | | |
+| `tests/test_05_gatecraft.py` | 0 passed, 0 failed (static, no browser) | | | |
+| `tests/test_file_protocol.py` | 14 passed | not run | not run | 14 passed |
 | `tests/test_hub.py` | 3 passed | 3 passed | 3 passed | 3 passed |
 | `tests/test_semak_vanilla.py` | 3 passed, 0 failed (static, no browser) | | | |
 

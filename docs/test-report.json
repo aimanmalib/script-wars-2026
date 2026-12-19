@@ -1,8 +1,8 @@
 {
- "passed": 32,
+ "passed": 52,
  "failed": 0,
- "skipped": 0,
- "pending": 0,
+ "skipped": 228,
+ "pending": 228,
  "skipped_other": 0,
  "configs": 4,
  "setups": [
@@ -16,8 +16,23 @@
   "tests/test_00_contoh.py": {
    "passed": 8
   },
+  "tests/test_01_cadence_lock.py": {
+   "skipped": 48
+  },
+  "tests/test_02_pixel_replay.py": {
+   "skipped": 44
+  },
+  "tests/test_03_portal_tab.py": {
+   "skipped": 44
+  },
+  "tests/test_04_logstream_50k.py": {
+   "skipped": 44
+  },
+  "tests/test_05_gatecraft.py": {
+   "skipped": 48
+  },
   "tests/test_file_protocol.py": {
-   "passed": 9
+   "passed": 29
   },
   "tests/test_hub.py": {
    "passed": 12
@@ -39,14 +54,29 @@
   "tests/test_00_contoh.py|webkit-iphone13": {
    "passed": 2
   },
+  "tests/test_01_cadence_lock.py|-": {
+   "skipped": 48
+  },
+  "tests/test_02_pixel_replay.py|-": {
+   "skipped": 44
+  },
+  "tests/test_03_portal_tab.py|-": {
+   "skipped": 44
+  },
+  "tests/test_04_logstream_50k.py|-": {
+   "skipped": 44
+  },
+  "tests/test_05_gatecraft.py|-": {
+   "skipped": 48
+  },
   "tests/test_file_protocol.py|-": {
    "passed": 1
   },
   "tests/test_file_protocol.py|chromium-1280": {
-   "passed": 4
+   "passed": 14
   },
   "tests/test_file_protocol.py|webkit-iphone13": {
-   "passed": 4
+   "passed": 14
   },
   "tests/test_hub.py|chromium-1280": {
    "passed": 3
