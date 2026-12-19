@@ -24,11 +24,41 @@
   <div class="file-notice" role="note">
     <p><strong>Open this page through a local web server.</strong> Browsers do not load ES modules from <code>file://</code>, so the page cannot start from disk. From the repository folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/03-portal-tab/</code>.</p>
   </div>
-  <main class="wrap">
-    <p><a href="../">All missions</a></p>
-    <h1>PortalTab</h1>
-    <p class="hint">A ball that bounces in one browser window and travels into a second window placed beside it.</p>
-    <p id="status" class="status" role="status">This mission is being built. Each checkpoint appears here once its tests pass.</p>
+  <main class="field" id="field">
+    <div class="edge" data-side="left" data-state="wall" aria-hidden="true"></div>
+    <div class="edge" data-side="right" data-state="wall" aria-hidden="true"></div>
+    <div class="edge" data-side="top" data-state="wall" aria-hidden="true"></div>
+    <div class="edge" data-side="bottom" data-state="wall" aria-hidden="true"></div>
+    <canvas id="stage" tabindex="0" aria-label="Play field with a bouncing ball" aria-describedby="keys" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Space R"></canvas>
+
+    <section class="hud" id="hud" aria-labelledby="title">
+      <a class="back" href="../">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        All missions
+      </a>
+      <h1 id="title">PortalTab</h1>
+      <p class="link" id="status" role="status" aria-live="polite" data-peers="0">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="status-text">Looking for another window</span>
+      </p>
+      <dl class="facts">
+        <div><dt>Window</dt><dd id="win-id">…</dd></div>
+        <div><dt>Open edges</dt><dd id="edges">None</dd></div>
+        <div><dt>Ball</dt><dd id="ball-where">Here</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" class="primary" id="reset" aria-keyshortcuts="R">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Reset / Spawn Ball
+        </button>
+        <button type="button" class="ghost" id="open-beside">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="3" width="6" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="8.5" y="3" width="6" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 1.6"/></svg>
+          Open a window beside
+        </button>
+      </div>
+      <p class="touch-hint">Drag the ball and let go to throw it.</p>
+      <p class="keys" id="keys">Drag the ball and let go to throw it, or click anywhere to launch it there. Keyboard: arrow keys push it, <kbd>Space</kbd> launches it, <kbd>R</kbd> spawns a new one.</p>
+    </section>
   </main>
 </body>
 </html>

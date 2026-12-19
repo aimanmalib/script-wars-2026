@@ -68,3 +68,11 @@ of expected points per hour, estimated from each brief's user stories and checkp
 
 GateCraft ties PortalTab on the estimate but carries the most risk of running over, so it follows PortalTab.
 Within GateCraft, checkpoints are built in order (CP1, CP2, CP3), each committed on its own.
+
+## D11 — PortalTab: test positions, one ball, and an exactly-once handoff
+
+Test browsers cannot place two windows side by side, so `?at=x,y` pins a window's screen position; it also lets a
+single-screen device try the handoff in two tabs. Normally one ball exists across all windows: a window that hears of
+a ball elsewhere does not spawn one, Reset clears every window, and a closing window hands its ball to a peer. A
+handoff carries an `id:hop` key; the sender drops the ball in the crossing frame and the receiver ignores keys it has
+seen, so a ball is never doubled, and an unconfirmed handoff returns to the sender as a bounce, so it is never lost.
