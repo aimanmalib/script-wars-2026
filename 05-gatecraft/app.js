@@ -2,14 +2,18 @@
 import { $, el } from "../shared/dom.js";
 import { CONFIG, PARTS } from "./js/config.js";
 import { createCircuit } from "./js/circuit.js";
-import { stepSimulation } from "./js/sim.js";
+import { createLoop } from "./js/loop.js";
 import { createBoard } from "./js/board.js";
 import { createInteract } from "./js/interact.js";
 import { partIcon } from "./js/shapes.js";
 
 const STRINGS = {
-  names: { AND: "AND gate", OR: "OR gate", XOR: "XOR gate", NOT: "NOT gate", INPUT: "Toggle input", LED: "LED output" },
-  short: { AND: "AND", OR: "OR", XOR: "XOR", NOT: "NOT", INPUT: "Toggle", LED: "LED" },
+  names: { AND: "AND gate", OR: "OR gate", XOR: "XOR gate", NOT: "NOT gate", NAND: "NAND gate", NOR: "NOR gate", INPUT: "Toggle input", LED: "LED output" },
+  short: { AND: "AND", OR: "OR", XOR: "XOR", NOT: "NOT", NAND: "NAND", NOR: "NOR", INPUT: "Toggle", LED: "LED" },
+  play: "Play",
+  pause: "Pause",
+  rate: (n) => `${n} tick${n === 1 ? "" : "s"}/s`,
+  rateLong: (n) => `${n} tick${n === 1 ? "" : "s"} per second`,
   addLabel: (type) => `Add ${STRINGS.names[type]}`,
   level: (v) => (v === "1" || v === 1 ? "high" : "low"),
   pin: (part, pin) => (PARTS[part.type].inputs > 1 ? `input ${pin + 1}` : "its input"),
@@ -29,6 +33,10 @@ const STRINGS = {
     wireCancelled: () => "Wiring cancelled.",
     unwired: (a, b) => `Deleted the wire from ${a.id} to ${b.id}.`,
     unwiredInputs: (p, n) => `Removed ${n} wire${n === 1 ? "" : "s"} into ${p.id}.`,
+    playing: (n) => `Running at ${STRINGS.rateLong(n)}.`,
+    paused: (t) => `Paused at tick ${t}. Step runs one tick at a time.`,
+    stepped: (t) => `Tick ${t}. Every gate read the previous tick's wires, then all outputs changed together.`,
+    speed: (n) => `Tick speed ${STRINGS.rateLong(n)}.`,
   },
 };
 
@@ -66,22 +74,53 @@ circuit.on(() => {
   $("#count-wires").textContent = circuit.wires.size;
 });
 
-// Fixed-rate tick loop on animation frames: time decides how many ticks run, a slow frame catches up (capped).
-let ticks = 0, last = performance.now(), owed = 0;
+// Simulation controls: Play/Pause, Step and the tick-speed slider drive the tick loop in js/loop.js.
 const tickOut = $("#count-ticks");
-function frame(now) {
-  owed += now - last;
-  last = now;
-  let run = Math.min(Math.floor(owed / CONFIG.tickMs), CONFIG.maxCatchUpTicks);
-  owed = run === CONFIG.maxCatchUpTicks ? 0 : owed - run * CONFIG.tickMs;
-  let changed = false;
-  while (run-- > 0) { changed = stepSimulation(circuit) || changed; ticks++; }
+const playBtn = $("#play"), stepBtn = $("#step"), speedIn = $("#speed"), speedOut = $("#speed-out");
+const loop = createLoop(circuit, (ticks, changed) => {
   if (changed) board.paint();
   tickOut.textContent = ticks;
-  requestAnimationFrame(frame);
+});
+
+function showPlaying() {
+  playBtn.dataset.state = loop.playing ? "playing" : "paused";
+  $("#play-label").textContent = loop.playing ? STRINGS.pause : STRINGS.play;
 }
+function togglePlay() {
+  loop.playing ? loop.pause() : loop.play();
+  showPlaying();
+  loop.playing ? say("playing", CONFIG.speeds[loop.speed]) : say("paused", loop.ticks);
+}
+function stepOnce() {
+  loop.step();
+  showPlaying();
+  say("stepped", loop.ticks);
+}
+function showSpeed(rate) {
+  speedOut.textContent = STRINGS.rate(rate);
+  speedIn.setAttribute("aria-valuetext", STRINGS.rateLong(rate));
+}
+
+speedIn.max = CONFIG.speeds.length - 1;
+speedIn.value = CONFIG.speedIndex;
+showSpeed(CONFIG.speeds[CONFIG.speedIndex]);
+showPlaying();
+playBtn.addEventListener("click", togglePlay);
+stepBtn.addEventListener("click", stepOnce);
+speedIn.addEventListener("input", () => showSpeed(loop.setSpeed(Number(speedIn.value))));
+speedIn.addEventListener("change", () => say("speed", CONFIG.speeds[loop.speed]));
+
+// Page-wide shortcuts. Typing into a field and keys meant for a focused part are left alone.
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.("input:not([type=range]), textarea, select")) return;
+  const key = e.key.toLowerCase();
+  if (key === "p" && !e.repeat) togglePlay();
+  else if (key === "s") stepOnce();
+  else return;
+  e.preventDefault();
+});
 
 status.textContent = STRINGS.idle;
 board.paint();
-requestAnimationFrame(frame);
+loop.start();
 document.documentElement.dataset.ready = "";

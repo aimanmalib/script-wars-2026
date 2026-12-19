@@ -8,7 +8,9 @@ export const CONFIG = {
   slotStepX: 6,        // new parts go into the first free slot of this lattice
   slotStepY: 4,
   slotOrigin: 2,
-  tickMs: 100,         // one simulation tick every 100 ms (Checkpoint 2 makes this adjustable)
+  speeds: [1, 2, 5, 10, 20, 50], // tick-speed slider stops, in ticks per second
+  speedIndex: 3,       // starting stop: 10 ticks per second
+  playing: true,       // the loop runs on page load; Pause stops it, Step runs one tick
   maxCatchUpTicks: 5,  // after a slow frame, run at most this many ticks at once
   dragThreshold: 4,    // px a pointer must travel before a press becomes a drag
   pinHit: 12,          // px radius of a pin's invisible hit circle
@@ -21,6 +23,8 @@ export const PARTS = {
   OR: { inputs: 2, output: true },
   XOR: { inputs: 2, output: true },
   NOT: { inputs: 1, output: true },
+  NAND: { inputs: 2, output: true },
+  NOR: { inputs: 2, output: true },
   INPUT: { inputs: 0, output: true },
   LED: { inputs: 1, output: false },
 };

@@ -5,7 +5,8 @@ from checks import no_horizontal_overflow, tap_targets
 
 URL = "05-gatecraft/"
 CELL = 20
-TYPES = ["AND", "OR", "XOR", "NOT", "INPUT", "LED"]
+TYPES = ["AND", "OR", "XOR", "NOT", "INPUT", "LED"]   # the six parts CP1 names
+EXTRA = ["NAND", "NOR"]                              # CP2: the two-gate SR latch of the brief needs NOR (or NAND)
 pending = pytest.mark.skip(reason="pending: later checkpoint")
 
 
@@ -80,7 +81,7 @@ def test_fixed_grid_workspace_renders(open_page, setup):
     assert board.bounding_box()["width"] == pytest.approx(960, abs=1)
     srcs = page.evaluate("[...document.scripts].map(s => s.src).filter(Boolean)")
     assert srcs and all(s.startswith(page.url.split("05-gatecraft/")[0]) for s in srcs), srcs
-    assert page.locator(".bin-part").count() == len(TYPES)
+    assert page.locator(".bin-part").count() == len(TYPES + EXTRA)
     assert page.locator("#empty").is_visible()
     no_horizontal_overflow(page)
     tap_targets(page)
@@ -198,16 +199,95 @@ def test_deleting_gate_removes_its_wires(open_page, setup):
     wait_state(page, f'.part[data-id="{led}"]', "1")
 
 
-@pending
+def ticks(page):
+    return int(page.locator("#count-ticks").text_content())
+
+
+def node_states(page, ids):
+    """Every part's output in ONE read, so no tick lands between two of them."""
+    return page.evaluate("ids => ids.map(id => document.querySelector(`.part[data-id=\"${id}\"]`).getAttribute('data-state'))", ids)
+
+
 def test_tick_loop_play_pause_step_speed(open_page, setup):
     """CP2: Execute a double-buffered tick simulation loop with Play, Pause, Single-Step, and adjustable tick speed."""
-    raise NotImplementedError
+    page = ready(open_page)
+    play, step, speed = page.locator("#play"), page.locator("#step"), page.locator("#speed")
+    assert play.get_attribute("data-state") == "playing" and play.inner_text().strip() == "Pause"
+    page.wait_for_function("document.querySelector('#count-ticks').textContent > 3", timeout=10000)   # it runs on load
+    # A NOT gate feeding its own input: the smallest feedback loop. It must flip once per tick, never recurse.
+    inv = add(page, setup, "NOT")
+    wire(page, inv, inv, 0, setup)
+    press(page, setup, play)
+    assert play.get_attribute("data-state") == "paused" and play.inner_text().strip() == "Play"
+    t0 = ticks(page)
+    page.wait_for_timeout(400)
+    assert ticks(page) == t0, "paused loop still ticks"
+    s0 = state(page, f'.part[data-id="{inv}"]')
+    press(page, setup, step)
+    assert ticks(page) == t0 + 1
+    s1 = state(page, f'.part[data-id="{inv}"]')
+    assert s1 != s0 and state(page, f'.wire[data-from="{inv}"]') == s1
+    page.keyboard.press("s")                                  # page-wide shortcut, same as the button
+    assert ticks(page) == t0 + 2 and state(page, f'.part[data-id="{inv}"]') == s0
+    assert "Tick " in page.locator("#status").inner_text()
+    # slowest stop on the slider: about one tick a second
+    speed.focus()
+    page.keyboard.press("Home")
+    assert page.locator("#speed-out").text_content() == "1 tick/s"
+    assert speed.get_attribute("aria-valuetext") == "1 tick per second"
+    page.keyboard.press("p")
+    assert play.get_attribute("data-state") == "playing"
+    t1 = ticks(page)
+    page.wait_for_timeout(1500)
+    slow = ticks(page) - t1
+    assert slow <= 4, f"{slow} ticks in 1.5 s at 1 tick/s"
+    # fastest stop: many ticks in the same time
+    page.keyboard.press("End")
+    assert page.locator("#speed-out").text_content() == "50 ticks/s"
+    t2 = ticks(page)
+    page.wait_for_timeout(1500)
+    fast = ticks(page) - t2
+    assert fast >= 15 and fast > slow * 3, (slow, fast)
 
 
-@pending
 def test_sr_latch_feedback_without_overflow(open_page, setup):
     """CP2: Successfully build and simulate a feedback circuit (e.g., an SR-Latch) without stack overflow or freezing."""
-    raise NotImplementedError
+    page = ready(open_page)
+    s_in, r_in = add(page, setup, "INPUT"), add(page, setup, "INPUT")
+    q, nq = add(page, setup, "NOR"), add(page, setup, "NOR")
+    led = add(page, setup, "LED")
+    # cross-coupled NOR latch: Q = NOR(R, Q'), Q' = NOR(S, Q)
+    wire(page, r_in, q, 0, setup)
+    wire(page, s_in, nq, 0, setup)
+    wire(page, nq, q, 1, setup)
+    wire(page, q, nq, 1, setup)
+    wire(page, q, led, 0, setup)
+    press(page, setup, part(page, s_in))                      # set
+    wait_state(page, f'.part[data-id="{led}"]', "1")
+    press(page, setup, part(page, s_in))                      # release S: the latch remembers
+    page.wait_for_function("t => Number(document.querySelector('#count-ticks').textContent) > t + 5", arg=ticks(page))
+    assert node_states(page, [q, nq, led]) == ["1", "0", "1"]
+    press(page, setup, part(page, r_in))                      # reset
+    wait_state(page, f'.part[data-id="{led}"]', "0")
+    press(page, setup, part(page, r_in))                      # release R: stays reset
+    page.wait_for_function("t => Number(document.querySelector('#count-ticks').textContent) > t + 5", arg=ticks(page))
+    assert node_states(page, [q, nq, led]) == ["0", "1", "0"]
+    # Step through the latch while paused: each step is exactly one tick and the loop stays responsive.
+    press(page, setup, page.locator("#play"))
+    press(page, setup, part(page, s_in))
+    before = node_states(page, [q, nq])
+    assert before == ["0", "1"]
+    page.keyboard.press("s")
+    assert node_states(page, [q, nq]) == ["0", "1"]   # tick 1: the toggle drives S; Q' still read the old S wire
+    page.keyboard.press("s")
+    assert node_states(page, [q, nq]) == ["0", "0"]   # tick 2: Q' drops, Q still reads the old Q' wire
+    page.keyboard.press("s")
+    assert node_states(page, [q, nq]) == ["1", "0"]   # tick 3: Q rises from the buffered Q'
+    # at top speed the feedback circuit keeps ticking: no freeze, no "Maximum call stack size exceeded" (console is checked)
+    page.locator("#speed").focus()
+    page.keyboard.press("End")
+    page.keyboard.press("p")
+    page.wait_for_function("t => Number(document.querySelector('#count-ticks').textContent) > t + 20", arg=ticks(page), timeout=10000)
 
 
 @pending

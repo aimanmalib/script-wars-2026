@@ -26,7 +26,7 @@ body { display: flex; flex-direction: column; }
 
 /* parts bin */
 .tools { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: stretch; }
-.bin { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s2); flex: 1 1 32rem; }
+.bin { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); flex: 1 1 32rem; }
 @media (min-width: 1180px) {
   .tools { flex-direction: column; position: sticky; top: var(--s4); }
   .bin { grid-template-columns: 1fr; flex: none; }
@@ -43,6 +43,19 @@ body { display: flex; flex-direction: column; }
 .icon .tag, .icon .value { display: none; }
 .ghost { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); padding-inline: var(--s4); border-radius: var(--radius); font-weight: 600; background: transparent; border: 1px solid var(--line); color: var(--fg); }
 .ghost:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+
+/* simulation controls */
+.sim { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.sim button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); padding-inline: var(--s4); font-weight: 650; }
+.primary { min-width: 7.5rem; border: 1px solid var(--hi); border-radius: var(--radius); background: var(--hi); color: var(--pick-ink); }
+.primary:hover { background: var(--pick); border-color: var(--pick); }
+.primary:active, .sim .ghost:active { transform: translateY(1px); }
+.primary[data-state="playing"] .i-play, .primary[data-state="paused"] .i-pause { display: none; }
+.sim .ghost:hover { border-color: var(--fg); color: var(--fg); }
+.sim button { white-space: nowrap; }
+.speed { display: inline-flex; align-items: center; gap: var(--s3); color: var(--muted); font-size: 0.92rem; }
+.speed input { width: 9rem; accent-color: var(--hi); }
+.speed output { min-width: 5.5em; font: 700 0.95rem var(--font-mono); font-variant-numeric: tabular-nums; color: var(--fg); }
 
 /* readout */
 .bench-wrap { display: grid; grid-template-columns: minmax(0, max-content); gap: var(--s3); min-width: 0; }
@@ -104,5 +117,9 @@ kbd { font: 600 0.8rem var(--font-mono); padding: 1px 6px; border: 1px solid var
   .tools > .ghost { flex: 1 1 100%; }
   .bin-part { gap: var(--s1); padding-inline: var(--s2); justify-content: center; }
   .bin-part .icon { width: 30px; height: 23px; }
+  .sim > button { flex: 1 1 8rem; }
+  .sim .wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .speed { flex: 1 1 100%; }
+  .speed input { flex: 1; min-width: 0; }
   .legend { margin-left: 0; }
 }

@@ -9,6 +9,8 @@ export function evaluateGate(part, inputs) {
     case "OR": return a | b;
     case "XOR": return a ^ b;
     case "NOT": return a ? 0 : 1;
+    case "NAND": return a & b ? 0 : 1;
+    case "NOR": return a | b ? 0 : 1;
     case "INPUT": return part.on;
     case "LED": return a;
     default: return 0;

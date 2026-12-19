@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GateCraft (Lite) · Script Wars 2026</title>
-  <meta name="description" content="A logic gate workbench: place and wire gates, run feedback circuits tick by tick, save and load them as JSON.">
+  <meta name="description" content="A logic gate workbench: place and wire gates, run feedback circuits like an SR latch tick by tick, save and load them as JSON.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="styles.css">
@@ -42,6 +42,21 @@
       </button>
     </section>
     <div class="bench-wrap">
+      <div class="sim" role="group" aria-label="Simulation">
+        <button type="button" id="play" class="primary" aria-keyshortcuts="P">
+          <svg class="i-pause" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <svg class="i-play" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3l8 5-8 5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          <span id="play-label">Pause</span>
+        </button>
+        <button type="button" id="step" class="ghost" aria-keyshortcuts="S">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l7 5-7 5ZM12.5 3v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Step<span class="wide"> one tick</span></span>
+        </button>
+        <label class="speed" for="speed">Tick speed
+          <input type="range" id="speed" min="0" max="5" step="1" value="3">
+          <output id="speed-out" for="speed">10 ticks/s</output>
+        </label>
+      </div>
       <div class="readout" aria-label="Board totals">
         <span><b id="count-parts">0</b> parts</span>
         <span><b id="count-wires">0</b> wires</span>
@@ -53,7 +68,7 @@
         <p class="empty" id="empty">The board is empty. Add a part from the bin to start a circuit.</p>
       </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
-      <p class="keys" id="keys">Drag a part to move it. Click a wire to delete it. Keyboard: <kbd>Tab</kbd> to a part, arrow keys move it, <kbd>W</kbd> starts a wire from its output, then on the target part <kbd>Enter</kbd>, <kbd>1</kbd> or <kbd>2</kbd> picks the input. <kbd>Space</kbd> flips a toggle, <kbd>U</kbd> removes the wires into a part, <kbd>Delete</kbd> deletes it, <kbd>Esc</kbd> cancels.</p>
+      <p class="keys" id="keys">Drag a part to move it. Click a wire to delete it. Keyboard: <kbd>Tab</kbd> to a part, arrow keys move it, <kbd>W</kbd> starts a wire from its output, then on the target part <kbd>Enter</kbd>, <kbd>1</kbd> or <kbd>2</kbd> picks the input. <kbd>Space</kbd> flips a toggle, <kbd>U</kbd> removes the wires into a part, <kbd>Delete</kbd> deletes it, <kbd>Esc</kbd> cancels. Anywhere on the page, <kbd>P</kbd> plays or pauses and <kbd>S</kbd> steps one tick.</p>
     </div>
   </main>
 </body>
