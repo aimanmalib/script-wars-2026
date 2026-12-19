@@ -10,6 +10,8 @@ export const CONFIG = {
   maxLogs: 200000,         // oldest logs are dropped beyond this, so memory stays bounded
   trimBatch: 10000,        // how many to drop at once when the cap is passed
   pinSlack: 2,             // px from the bottom that still counts as "at the latest log"
+  glideTauMs: 60,          // time constant of the follow animation while pinned
+  glideSnapMs: 100,        // a frame slower than this jumps straight to the latest log instead of gliding
   searchDelayMs: 120,      // typing pause before a search runs
   sparkSeconds: 60,        // width of the error-rate sparkline window
   seed: 20261220,          // fixed seed: the same 50,000 logs on every load

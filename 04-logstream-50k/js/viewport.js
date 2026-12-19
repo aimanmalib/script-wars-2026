@@ -14,6 +14,16 @@ export function getVisibleRange(scrollTop, viewportHeight, rowHeight, totalCount
 const pad = (n, w = 2) => String(n).padStart(w, "0");
 const clock = (ts) => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`; };
 
+/**
+ * Pixels to move toward the latest log this frame. Time-based, so slow frames never let the stream outrun the
+ * follow: a long frame, reduced motion or a gap over two screens jumps straight there.
+ */
+export function glideStep(gap, dtMs, viewportHeight, reduced, config = CONFIG) {
+  if (gap <= 0.5) return 0;
+  if (reduced || dtMs > config.glideSnapMs || gap > viewportHeight * 2) return gap;
+  return Math.min(gap, Math.max(2, gap * (1 - Math.exp(-dtMs / config.glideTauMs))));
+}
+
 export function createViewport({ scroller, spacer, win, store, reducedMotion, onPin, onRender = () => {}, config = CONFIG }) {
   const H = config.rowHeight;
   const pool = [];
@@ -23,6 +33,7 @@ export function createViewport({ scroller, spacer, win, store, reducedMotion, on
   let current = -1;      // view index of the current search match
   let queued = false;
   let gliding = false;
+  let lastGlide = 0;     // timestamp of the previous glide frame (0 = first frame of a glide)
 
   function makeRow() {
     const row = document.createElement("div");
@@ -72,14 +83,15 @@ export function createViewport({ scroller, spacer, win, store, reducedMotion, on
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
 
   // Glide toward the newest log while pinned; each step is a scrollTop we set, so it never reads as the user.
-  function glide() {
+  function glide(now) {
     gliding = false;
-    if (!pinned) return;
+    if (!pinned) { lastGlide = 0; return; }
     spacer.style.height = `${store.view.length * H}px`;
-    const target = bottom();
-    const gap = target - scroller.scrollTop;
-    if (gap <= 0.5) { render(); return; }
-    setTop(reducedMotion() || gap > scroller.clientHeight * 2 ? target : scroller.scrollTop + Math.max(2, gap * 0.5));
+    const gap = bottom() - scroller.scrollTop;
+    if (gap <= 0.5) { lastGlide = 0; render(); return; }
+    const dt = lastGlide ? now - lastGlide : 16;
+    lastGlide = now;
+    setTop(scroller.scrollTop + glideStep(gap, dt, scroller.clientHeight, reducedMotion(), config));
     render();
     gliding = true;
     requestAnimationFrame(glide);

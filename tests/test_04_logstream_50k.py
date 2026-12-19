@@ -126,8 +126,7 @@ def test_sticky_autoscroll_and_jump_to_latest(open_page, setup):
     else:
         pane.hover()
         page.mouse.wheel(0, -600)
-    page.wait_for_timeout(150)
-    assert jump.is_visible()
+    jump.wait_for(state="visible", timeout=2000)
     held = pane.evaluate("el => el.scrollTop")
     total = num(page, "#stat-total")
     page.wait_for_timeout(900)
@@ -139,7 +138,18 @@ def test_sticky_autoscroll_and_jump_to_latest(open_page, setup):
     top = pane.evaluate("el => el.scrollTop")
     page.wait_for_timeout(700)
     assert pane.evaluate("el => el.scrollTop") > top, "pinned again: follows new logs"
-    page.wait_for_function(near_bottom, timeout=2000)
+    page.wait_for_function(near_bottom, timeout=3000)
+
+
+def test_follow_keeps_up_when_frames_are_slow(open_page):
+    """CP2 regression: pinned follow is time-based, so a slow frame (busy device) catches up instead of trailing a tick behind."""
+    page = ready(open_page)
+    steps = page.evaluate("""async () => { const { glideStep } = await import('./js/viewport.js');
+      return { slow: glideStep(120, 200, 400, false), fast: glideStep(120, 16, 400, false),
+               reduced: glideStep(120, 16, 400, true), far: glideStep(1000, 16, 400, false), done: glideStep(0.2, 16, 400, false) }; }""")
+    assert steps["slow"] == 120, "a 200 ms frame must land on the latest log"
+    assert 2 <= steps["fast"] < 120, "a normal frame glides part of the way"
+    assert steps["reduced"] == 120 and steps["far"] == 1000 and steps["done"] == 0
 
 
 def test_level_filter_history_and_live(open_page, setup):
