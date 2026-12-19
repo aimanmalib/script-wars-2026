@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LogStream 50K (Lite) · Script Wars 2026</title>
+  <title>LogStream 50K · Script Wars 2026</title>
   <meta name="description" content="A log inspector that scrolls 50,000 lines plus a live stream while never drawing more than 60 rows.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../shared/base.css">
@@ -24,11 +24,68 @@
   <div class="file-notice" role="note">
     <p><strong>Open this page through a local web server.</strong> Browsers do not load ES modules from <code>file://</code>, so the page cannot start from disk. From the repository folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/04-logstream-50k/</code>.</p>
   </div>
-  <main class="wrap">
-    <p><a href="../">All missions</a></p>
-    <h1>LogStream 50K (Lite)</h1>
-    <p class="hint">A log inspector that scrolls 50,000 lines plus a live stream while never drawing more than 60 rows.</p>
-    <p id="status" class="status" role="status">This mission is being built. Each checkpoint appears here once its tests pass.</p>
+  <a class="skip-link" href="#log-pane">Skip to the log lines</a>
+  <header class="head">
+    <a class="back" href="../">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      All missions
+    </a>
+    <h1>LogStream</h1>
+    <p class="lede">Fifty thousand server logs and a live feed of 25 a second, read through a window that never holds more than 60 rows.</p>
+  </header>
+  <main class="console" id="console">
+    <div class="controls">
+      <button type="button" id="pause" class="primary" aria-pressed="false" aria-keyshortcuts="p">
+        <svg class="i-pause" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <svg class="i-play" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z" fill="currentColor"/></svg>
+        <span id="pause-label">Pause stream</span>
+      </button>
+      <div class="levels" role="group" aria-label="Show levels" id="levels">
+        <button type="button" class="level" data-level="INFO" aria-pressed="true">INFO</button>
+        <button type="button" class="level" data-level="WARN" aria-pressed="true">WARN</button>
+        <button type="button" class="level" data-level="ERROR" aria-pressed="true">ERROR</button>
+        <button type="button" class="level" data-level="DEBUG" aria-pressed="true">DEBUG</button>
+      </div>
+      <form class="search" id="search-form" role="search" novalidate>
+        <label class="visually-hidden" for="q">Search logs</label>
+        <div class="field">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="q" type="search" placeholder="Search logs" autocomplete="off" spellcheck="false" aria-describedby="match-count q-error" aria-keyshortcuts="/">
+        </div>
+        <label class="regex"><input id="regex" type="checkbox"> Regex</label>
+        <button type="button" id="prev" class="ghost" disabled>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Previous<span class="wide"> match</span>
+        </button>
+        <button type="button" id="next" class="ghost" disabled>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Next<span class="wide"> match</span>
+        </button>
+        <output id="match-count" class="count" role="status" aria-live="polite">Type to search</output>
+        <p id="q-error" class="q-error" hidden></p>
+      </form>
+    </div>
+    <dl class="stats" aria-label="Live stats">
+      <div><dt>Total logs</dt><dd id="stat-total">0</dd></div>
+      <div><dt>Filtered count</dt><dd id="stat-filtered">0</dd></div>
+      <div><dt>Rendered DOM nodes</dt><dd id="stat-dom">0</dd></div>
+      <div class="spark">
+        <dt>Errors per second</dt>
+        <dd><span id="stat-errors">0</span><canvas id="spark" width="160" height="32" aria-hidden="true"></canvas></dd>
+      </div>
+    </dl>
+    <div class="pane">
+      <div class="scroller" id="log-pane" tabindex="0" role="region" aria-label="Log lines" aria-describedby="pane-help">
+        <div class="spacer" id="spacer"><div class="window" id="window"></div></div>
+      </div>
+      <p class="loading" id="loading" role="status">Loading logs</p>
+      <p class="empty" id="empty" hidden></p>
+      <button type="button" class="latest" id="latest" hidden>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Jump to Latest
+      </button>
+    </div>
+    <p class="keys" id="pane-help"><kbd>/</kbd> search · <kbd>Enter</kbd> next match · <kbd>Shift</kbd> + <kbd>Enter</kbd> previous · <kbd>P</kbd> pause or resume · <kbd>End</kbd> jump to latest</p>
   </main>
 </body>
 </html>
