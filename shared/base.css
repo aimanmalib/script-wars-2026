@@ -33,3 +33,11 @@ p { max-width: var(--measure); text-wrap: pretty; }
     transition-duration: 0.01ms !important; scroll-behavior: auto !important;
   }
 }
+/* Shown only when a page is opened from disk (the inline loader sets html[data-file]); ES modules need http(s). */
+.file-notice { display: none; }
+html[data-file] .file-notice {
+  display: block; margin: var(--s4) auto; width: min(var(--measure), calc(100% - 2 * var(--s4)));
+  padding: var(--s4) var(--s5); border: 2px solid var(--warn); border-radius: var(--radius);
+  background: var(--surface); color: var(--fg);
+}
+.file-notice code { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }

@@ -7,9 +7,22 @@
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../shared/base.css">
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <script>
+    // ES modules do not load from file://. Load the app only over http(s); show a notice otherwise.
+    if (location.protocol === 'file:') {
+      document.documentElement.setAttribute('data-file', '');
+    } else {
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'app.js';
+      document.head.appendChild(s);
+    }
+  </script>
 </head>
 <body>
+  <div class="file-notice" role="note">
+    <p><strong>Open this page through a local web server.</strong> Browsers do not load ES modules from <code>file://</code>, so the page cannot start from disk. From the repository folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/tools/contoh/</code>.</p>
+  </div>
   <main class="wrap">
     <h1>Packing list</h1>
     <p class="hint">A toolkit sample used to prove the test harness before the event. Not a mission.</p>

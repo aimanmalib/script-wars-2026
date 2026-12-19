@@ -14,10 +14,23 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="shared/base.css">
   <link rel="stylesheet" href="assets/hub.css">
-  <script type="module" src="assets/hub.js"></script>
+  <script>
+    // ES modules do not load from file://. Load the app only over http(s); show a notice otherwise.
+    if (location.protocol === 'file:') {
+      document.documentElement.setAttribute('data-file', '');
+    } else {
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'assets/hub.js';
+      document.head.appendChild(s);
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#missions">Skip to missions</a>
+  <div class="file-notice" role="note">
+    <p><strong>Open this page through a local web server.</strong> Browsers do not load ES modules from <code>file://</code>, so the page cannot start from disk. From the repository folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/</code>.</p>
+  </div>
   <header class="top">
     <a class="brand" href="./" aria-label="Script Wars 2026, home">
       <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">

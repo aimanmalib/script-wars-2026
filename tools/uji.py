@@ -5,7 +5,9 @@
     python3 tools/uji.py --misi 03      # tests/test_03_*.py only (use 00 for the toolkit sample, hub for the hub page)
 
 Each test runs in Chromium 1280x800, 768x1024, 360x740 and WebKit iPhone 13 against a local server that serves the
-repository under /script-wars-2026/ (the GitHub Pages path). Needs Python Playwright + pytest already installed.
+repository under /script-wars-2026/ (the GitHub Pages path). tests/test_file_protocol.py also opens every
+index.html from disk (file://) in Chromium and WebKit: the page must show its notice with zero console problems.
+Needs Python Playwright + pytest already installed.
 Exit code is pytest's: non-zero when anything fails. The pytest summary line is printed unchanged.
 """
 from __future__ import annotations

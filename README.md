@@ -47,6 +47,8 @@ python3 -m http.server 8000
 Any static file server works. Every page uses relative paths, so the same files run unchanged under the GitHub
 Pages path `/script-wars-2026/`.
 
+Open the pages through a local server (python3 -m http.server 8000). Opened straight from disk, each page shows a short notice instead of the app, because browsers do not load ES modules from file://.
+
 ## Testing
 
 Development only: none of this ships to the browser. Needs Python 3 with `pytest` and Playwright (Chromium + WebKit).

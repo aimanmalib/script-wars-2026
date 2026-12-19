@@ -1,5 +1,5 @@
 {
- "passed": 23,
+ "passed": 40,
  "failed": 0,
  "skipped": 0,
  "pending": 0,
@@ -14,6 +14,9 @@
  "files": {
   "tests/test_00_contoh.py": {
    "passed": 8
+  },
+  "tests/test_file_protocol.py": {
+   "passed": 17
   },
   "tests/test_hub.py": {
    "passed": 12
@@ -34,6 +37,21 @@
   },
   "tests/test_00_contoh.py|webkit-iphone13": {
    "passed": 2
+  },
+  "tests/test_file_protocol.py|-": {
+   "passed": 1
+  },
+  "tests/test_file_protocol.py|chromium-1280": {
+   "passed": 4
+  },
+  "tests/test_file_protocol.py|chromium-360": {
+   "passed": 4
+  },
+  "tests/test_file_protocol.py|chromium-768": {
+   "passed": 4
+  },
+  "tests/test_file_protocol.py|webkit-iphone13": {
+   "passed": 4
   },
   "tests/test_hub.py|chromium-1280": {
    "passed": 3
