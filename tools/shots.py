@@ -4,7 +4,7 @@
     python3 tools/shots.py 04-logstream-50k --search timeout
 
 Writes <mission>/assets/desktop-light.jpg, desktop-dark.jpg (Chromium 1280x800) and phone-dark.jpg (WebKit iPhone 13).
-With --search, types the text into #q and presses Next match before the capture. Each --click selector is clicked in order.
+With --search, types the text into #q and presses Next match before the capture. Each --click selector is clicked and each --drag stroke drawn, in the order given.
 Each --type "SELECTOR::TEXT[@FACTOR]" focuses the field, types TEXT key by key with the --rhythm gaps (ms, cycled,
 multiplied by FACTOR) and presses Enter — real keystrokes, so pages that time typing see a real rhythm.
 """
@@ -25,7 +25,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("mission")
     ap.add_argument("--search", default="")
-    ap.add_argument("--click", action="append", default=[], help="CSS selector to click before the capture (repeatable, in order)")
+    ap.add_argument("--click", dest="steps", action="append", default=[], type=lambda s: ("click", s),
+                    help="CSS selector to click before the capture (repeatable, in order)")
+    ap.add_argument("--drag", dest="steps", action="append", type=lambda s: ("drag", s),
+                    help='"SEL1|SEL2|…": press on SEL1, glide the mouse through the others, release (in order with --click)')
+    ap.add_argument("--prefix", default="", help="prefix for the output file names")
     ap.add_argument("--type", action="append", default=[], help='"SELECTOR::TEXT[@FACTOR]" typed with --rhythm, then Enter')
     ap.add_argument("--rhythm", default="120", help="comma-separated gaps in ms between keys for --type (cycled)")
     ap.add_argument("--wait", type=int, default=2500, help="ms to let the page stream before the capture")
@@ -68,12 +72,22 @@ def main() -> int:
                     page.keyboard.type(ch)
                 page.keyboard.press("Enter")
                 page.wait_for_timeout(400)
-            for sel in args.click:
-                page.locator(sel).first.click()
-                page.wait_for_timeout(400)
-            page.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=82, full_page=name.startswith("phone"))
+            for kind, spec in args.steps:
+                if kind == "click":
+                    page.locator(spec).first.click()
+                    page.wait_for_timeout(400)
+                    continue
+                page.locator(spec.split("|")[0]).first.evaluate("e => e.scrollIntoView({ block: 'center', behavior: 'instant' })")
+                boxes = [page.locator(sel).first.bounding_box() for sel in spec.split("|")]
+                pts = [(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2) for b in boxes]
+                page.mouse.move(*pts[0])
+                page.mouse.down()
+                for pt in pts[1:]:
+                    page.mouse.move(*pt, steps=4)
+                page.mouse.up()
+            page.screenshot(path=str(out / f"{args.prefix}{name}.jpg"), type="jpeg", quality=82, full_page=name.startswith("phone"))
             browser.close()
-            print(out / f"{name}.jpg")
+            print(out / f"{args.prefix}{name}.jpg")
     server.shutdown()
     return 0
 
