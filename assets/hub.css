@@ -45,6 +45,7 @@ main, .top, .foot { width: 100%; max-width: var(--page); margin-inline: auto; pa
 .tier { font-weight: 700; }
 .tier-difficult { color: var(--accent); }
 .m-head .num { color: var(--muted); font-size: 0.9rem; }
+.m-stories { color: var(--ok); font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .m-body h3 { font-size: 1.35rem; letter-spacing: -0.01em; }
 .m-sum { margin-top: var(--s2); color: var(--muted); }
 .is-locked h3 { color: var(--muted); font-weight: 600; }
@@ -75,7 +76,7 @@ main, .top, .foot { width: 100%; max-width: var(--page); margin-inline: auto; pa
 
 @media (max-width: 640px) {
   .mission { grid-template-columns: minmax(0, 1fr); }
-  .m-head { flex-direction: row; justify-content: space-between; }
+  .m-head { flex-direction: row; flex-wrap: wrap; column-gap: var(--s4); }
   .m-shot { grid-column: 1; }
   .nav a { padding-inline: var(--s2); }
 }

@@ -28,12 +28,14 @@ def keyboard_reaches_all(page, limit=80):
     page.locator("body").focus()
     for _ in range(min(limit, wanted + 5)):
         page.keyboard.press("Tab")
+        # Keyed by position in the document, not by markup: links that share their first characters are still distinct.
         info = page.evaluate("""() => { const e = document.activeElement; if (!e || e === document.body) return null;
-            const s = getComputedStyle(e); return [e.outerHTML.slice(0, 60), s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0]; }""")
+            const s = getComputedStyle(e); const pos = [...document.querySelectorAll('*')].indexOf(e);
+            return [pos, e.outerHTML.slice(0, 60), s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0]; }""")
         if not info:
             continue
         seen.add(info[0])
-        if not info[1]:
-            unstyled.append(info[0])
+        if not info[2]:
+            unstyled.append(info[1])
     assert not unstyled, f"focus without a visible outline: {unstyled[:3]}"
     return len(seen), wanted

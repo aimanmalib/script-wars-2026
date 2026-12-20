@@ -7,6 +7,7 @@ const STRINGS = {
   live: "Live demo",
   code: "Code",
   points: (n) => `${n} pts`,
+  stories: ([pass, total]) => `${pass} of ${total} stories pass`,
   board: (earned, total) => `${earned.toLocaleString("en")} of ${total.toLocaleString("en")} points built so far, one cell per point.`,
   boardLabel: (earned, total) => `Points board: ${earned} of ${total} cells lit, one cell per point`,
   emptyCheckpoints: "Checkpoints appear here once the missions open.",
@@ -27,9 +28,12 @@ const REPORT_URL = "docs/test-report.json";
 const REPORT_PAGE = "docs/test-report.md";
 const BOARD = { rowsWide: 10, rowsNarrow: 25, narrowBelow: 600, gap: 0.18, bandGap: 0.9, revealMs: 900 };
 
+// A checkpoint may carry its own points (the brief splits some missions unevenly); otherwise the points split evenly.
 const earnedOf = (m) => {
   const cps = m.checkpoints || [];
-  return cps.length ? Math.round((m.points * cps.filter((c) => c.done).length) / cps.length) : 0;
+  if (!cps.length) return 0;
+  if (cps.every((c) => Number.isFinite(c.points))) return cps.filter((c) => c.done).reduce((s, c) => s + c.points, 0);
+  return Math.round((m.points * cps.filter((c) => c.done).length) / cps.length);
 };
 
 function drawBoard(canvas, missions, progress) {
@@ -97,12 +101,14 @@ function missionRow(m, data) {
   const head = el("div", { class: "m-head" },
     el("span", { class: `tier tier-${m.tier.toLowerCase()}` }, m.tier),
     el("span", { class: "num" }, STRINGS.points(m.points)));
+  if (open && m.stories) head.append(el("span", { class: "m-stories" }, STRINGS.stories(m.stories)));
   const body = el("div", { class: "m-body" },
     el("h3", {}, open ? m.title : STRINGS.locked),
     el("p", { class: "m-sum" }, open ? m.summary : STRINGS.lockedNote(data.kickoff_label)));
   const row = el("li", { class: open ? "mission" : "mission is-locked" }, head, body);
   if (open) {
-    if (m.shot) row.append(el("img", { class: "m-shot", src: m.shot, alt: STRINGS.shotAlt(m.title), width: 1200, height: 750, loading: "lazy" }));
+    const [w, h] = m.shot_size || [1280, 800];
+    if (m.shot) row.append(el("img", { class: "m-shot", src: m.shot, alt: STRINGS.shotAlt(m.title), width: w, height: h, loading: "lazy" }));
     body.append(el("p", { class: "m-actions" },
       el("a", { class: "btn btn-primary", href: `${m.folder}/` }, STRINGS.live),
       el("a", { class: "btn", href: `${data.repo_url}/tree/main/${m.folder}` }, STRINGS.code)));

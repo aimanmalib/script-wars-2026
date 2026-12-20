@@ -26,16 +26,24 @@ Difficult. The live hub is published on GitHub Pages when the repository opens.
 
 ## Missions
 
-The missions are published at kickoff (20 December 2026, 00:00 IST). Each one lives in its own folder,
-`01-<slug>/` to `05-<slug>/`, with an `index.html`, `styles.css`, `app.js`, small ES modules in `js/` and a `README.md`
-that maps every acceptance criterion and checkpoint to the test that proves it. The table of missions, points and
-links is added here as each mission lands.
+The missions were published at kickoff (20 December 2026, 00:00 IST). Each one lives in its own folder with an
+`index.html`, `styles.css`, `app.js`, small ES modules in `js/` and a `README.md` that maps every acceptance criterion
+and checkpoint to the test that proves it.
+
+| Mission | Tier | Points | Live demo | Folder | Stories passing |
+|---|---|---|---|---|---|
+| CadenceLock (Lite) | Easy | 100 | [Open](https://aimanmalib.github.io/script-wars-2026/01-cadence-lock/) | [`01-cadence-lock/`](01-cadence-lock/) | 12 / 12 |
+| PixelReplay | Easy | 100 | [Open](https://aimanmalib.github.io/script-wars-2026/02-pixel-replay/) | [`02-pixel-replay/`](02-pixel-replay/) | 11 / 11 |
+| PortalTab (2-Window Edition) | Moderate | 200 | [Open](https://aimanmalib.github.io/script-wars-2026/03-portal-tab/) | [`03-portal-tab/`](03-portal-tab/) | 11 / 11 |
+| LogStream 50K (Lite) | Moderate | 200 | [Open](https://aimanmalib.github.io/script-wars-2026/04-logstream-50k/) | [`04-logstream-50k/`](04-logstream-50k/) | 11 / 11 |
+| GateCraft (Lite) | Difficult | 400 | [Open](https://aimanmalib.github.io/script-wars-2026/05-gatecraft/) | [`05-gatecraft/`](05-gatecraft/) | 11 / 12 |
+
+All checkpoints of all five missions are built: 1,000 of 1,000 points. The one story still open is GateCraft's
+optional story (a clock, undo and redo, or a timing diagram); its README says so.
 
 ## Timeline
 
-The test toolkit in `tools/`, `tests/` and `shared/` was prepared before kickoff, as the Event Guide invites
-("prepare your vanilla JS toolkit"). All mission code is written after kickoff; the commit history shows when each
-file was added.
+Before kickoff this repository held the hub page, the shared styles, a sample page and the test runner (`tools/`, `tests/`, `shared/`). No mission code existed then. Each mission folder was created after kickoff, and the commit history shows when.
 
 ## Run it locally
 
