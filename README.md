@@ -36,10 +36,10 @@ and checkpoint to the test that proves it.
 | PixelReplay | Easy | 100 | [Open](https://aimanmalib.github.io/script-wars-2026/02-pixel-replay/) | [`02-pixel-replay/`](02-pixel-replay/) | 11 / 11 |
 | PortalTab (2-Window Edition) | Moderate | 200 | [Open](https://aimanmalib.github.io/script-wars-2026/03-portal-tab/) | [`03-portal-tab/`](03-portal-tab/) | 11 / 11 |
 | LogStream 50K (Lite) | Moderate | 200 | [Open](https://aimanmalib.github.io/script-wars-2026/04-logstream-50k/) | [`04-logstream-50k/`](04-logstream-50k/) | 11 / 11 |
-| GateCraft (Lite) | Difficult | 400 | [Open](https://aimanmalib.github.io/script-wars-2026/05-gatecraft/) | [`05-gatecraft/`](05-gatecraft/) | 11 / 12 |
+| GateCraft (Lite) | Difficult | 400 | [Open](https://aimanmalib.github.io/script-wars-2026/05-gatecraft/) | [`05-gatecraft/`](05-gatecraft/) | 12 / 12 |
 
-All checkpoints of all five missions are built: 1,000 of 1,000 points. The one story still open is GateCraft's
-optional story (a clock, undo and redo, or a timing diagram); its README says so.
+All checkpoints and every user story of all five missions are built, optional stories included: 1,000 of 1,000
+points. GateCraft's optional story asks for one of a clock, undo and redo, or a timing diagram; it has all three.
 
 ## Timeline
 
