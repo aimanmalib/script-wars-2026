@@ -4,9 +4,9 @@ Written by `python3 tools/uji.py --semua`; do not edit by hand. Every test runs 
 against a local server that mirrors the GitHub Pages path. A console error or warning, an uncaught exception,
 a failed request or an HTTP status of 400 or more fails the test.
 
-- Checks passed: **291**
+- Checks passed: **311**
 - Checks failed: **0**
-- Skipped (mission not built yet): **4**
+- Skipped (mission not built yet): **0**
 - Skipped for any other reason: **0**
 - Console errors, warnings and failed requests: **0**
 - Browser setups: Chromium 1280×800, Chromium 768×1024, Chromium 360×740, WebKit iPhone 13
@@ -21,6 +21,7 @@ a failed request or an HTTP status of 400 or more fails the test.
 | `tests/test_04_logstream_50k.py` | 12 passed | 12 passed | 12 passed | 12 passed |
 | `tests/test_05_gatecraft.py` | 7 passed | 7 passed | 7 passed | 7 passed |
 | `tests/test_05_gatecraft_cp3.py` | 4 passed | 4 passed | 4 passed | 4 passed |
+| `tests/test_05_gatecraft_history.py` | 5 passed | 5 passed | 5 passed | 5 passed |
 | `tests/test_file_protocol.py` | 14 passed | not run | not run | 14 passed |
 | `tests/test_hub.py` | 4 passed | 4 passed | 4 passed | 4 passed |
 | `tests/test_semak_vanilla.py` | 5 passed, 0 failed (static, no browser) | | | |
