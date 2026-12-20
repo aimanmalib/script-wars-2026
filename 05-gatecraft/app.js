@@ -7,10 +7,11 @@ import { createBoard } from "./js/board.js";
 import { createInteract } from "./js/interact.js";
 import { partIcon } from "./js/shapes.js";
 import { download, parse, readFile, toFile } from "./js/io.js";
+import { createHistory } from "./js/history.js";
 
 const STRINGS = {
-  names: { AND: "AND gate", OR: "OR gate", XOR: "XOR gate", NOT: "NOT gate", NAND: "NAND gate", NOR: "NOR gate", INPUT: "Toggle input", LED: "LED output" },
-  short: { AND: "AND", OR: "OR", XOR: "XOR", NOT: "NOT", NAND: "NAND", NOR: "NOR", INPUT: "Toggle", LED: "LED" },
+  names: { AND: "AND gate", OR: "OR gate", XOR: "XOR gate", NOT: "NOT gate", NAND: "NAND gate", NOR: "NOR gate", INPUT: "Toggle input", LED: "LED output", CLOCK: "Clock pulse" },
+  short: { AND: "AND", OR: "OR", XOR: "XOR", NOT: "NOT", NAND: "NAND", NOR: "NOR", INPUT: "Toggle", LED: "LED", CLOCK: "Clock" },
   play: "Play",
   pause: "Pause",
   rate: (n) => `${n} tick${n === 1 ? "" : "s"}/s`,
@@ -42,6 +43,12 @@ const STRINGS = {
     exported: (n) => `Exported the board as ${n}.`,
     imported: (name, parts, wires) => `Imported ${name}: ${parts} part${parts === 1 ? "" : "s"} and ${wires} wire${wires === 1 ? "" : "s"}.`,
     importFailed: (name, why, at) => `${name} was not imported: ${STRINGS.importErrors[why](at)} The board is unchanged.`,
+    undone: () => "Undid the last edit.",
+    redone: () => "Redid the edit.",
+    noUndo: () => "Nothing to undo.",
+    noRedo: () => "Nothing to redo.",
+    cleared: (n) => `Cleared the board (${n} part${n === 1 ? "" : "s"}). Undo brings it back.`,
+    firstVisit: (p) => `This is the ${p.name} demo, ready to run. ${p.hint} Clear board starts from scratch.`,
     restored: (parts) => `Restored your last board from this browser (${parts} part${parts === 1 ? "" : "s"}).`,
   },
   saved: "Auto-saved in this browser.",
@@ -74,6 +81,39 @@ const say = (key, ...args) => { status.textContent = STRINGS.say[key](...args); 
 const interact = createInteract(root, board, circuit, {
   say,
   onSelect: (id) => { deleteBtn.disabled = !id; },
+  onDragEnd: () => history.commit(),
+});
+
+// Undo / redo (buttons, Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) and Clear board. Every edit, demo load and import is one step.
+const undoBtn = $("#undo"), redoBtn = $("#redo"), clearBtn = $("#clear");
+const history = createHistory(circuit, {
+  busy: () => interact.dragging,
+  onChange: () => { undoBtn.disabled = !history.canUndo; redoBtn.disabled = !history.canRedo; },
+});
+function travel(back) {
+  interact.cancelWire();
+  if (!(back ? history.undo() : history.redo())) return say(back ? "noUndo" : "noRedo");
+  interact.select(circuit.parts.has(interact.selected) ? interact.selected : null);
+  board.paint();
+  say(back ? "undone" : "redone");
+}
+undoBtn.addEventListener("click", () => travel(true));
+redoBtn.addEventListener("click", () => travel(false));
+clearBtn.addEventListener("click", () => {
+  const n = circuit.parts.size;
+  if (!n) return;
+  interact.cancelWire();
+  interact.select(null);
+  circuit.restore({ parts: [], wires: [] });
+  say("cleared", n);
+});
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.target.closest?.("input:not([type=range]), textarea, select")) return;
+  const key = e.key.toLowerCase();
+  if (key === "z") travel(!e.shiftKey);
+  else if (key === "y") travel(false);
+  else return;
+  e.preventDefault();
 });
 
 const bin = $("#bin");
@@ -93,6 +133,7 @@ deleteBtn.addEventListener("click", () => interact.removeSelected());
 
 circuit.on(() => {
   empty.hidden = circuit.parts.size > 0;
+  clearBtn.disabled = circuit.parts.size === 0;
   $("#count-parts").textContent = circuit.parts.size;
   $("#count-wires").textContent = circuit.wires.size;
 });
@@ -176,6 +217,8 @@ fileIn.addEventListener("change", async () => {
 });
 
 const presetBox = $("#presets");
+const kept = parse(JSON.stringify(store.get(CONFIG.storageKey)));
+const firstVisit = store.get(CONFIG.storageKey) == null && !new URLSearchParams(location.search).has(CONFIG.blankParam);
 fetch(CONFIG.presets).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
   for (const preset of list) {
     const result = parse(JSON.stringify(preset.circuit));
@@ -183,16 +226,21 @@ fetch(CONFIG.presets).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((
     const btn = el("button", { type: "button", class: "line", "data-preset": preset.id }, partIcon(preset.icon), preset.button);
     btn.addEventListener("click", () => { load(result.data); say("preset", preset); });
     presetBox.append(btn);
+    if (firstVisit && preset.id === CONFIG.firstVisitPreset && !circuit.parts.size) {
+      load(result.data);
+      history.reset();
+      say("firstVisit", preset);
+    }
   }
   presetBox.dataset.ready = "";
 });
 
-const kept = parse(JSON.stringify(store.get(CONFIG.storageKey)));
 if (kept.ok && kept.data.parts.length) {
   circuit.restore(kept.data);
   say("restored", circuit.parts.size);
   saved.textContent = STRINGS.saved;
 } else status.textContent = STRINGS.idle;
+history.reset();
 board.paint();
 loop.start();
 document.documentElement.dataset.ready = "";

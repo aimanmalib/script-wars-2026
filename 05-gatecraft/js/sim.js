@@ -1,6 +1,6 @@
 // Double-buffered tick: every part reads the wire values left by the previous tick and writes into nextStates.
 // Nothing is written back until every part has been evaluated, so feedback loops never recurse.
-import { PARTS } from "./config.js";
+import { CONFIG, PARTS } from "./config.js";
 
 export function evaluateGate(part, inputs) {
   const [a = 0, b = 0] = inputs;
@@ -17,11 +17,20 @@ export function evaluateGate(part, inputs) {
   }
 }
 
+/** A Clock part counts ticks and flips its output every CONFIG.clockHalfTicks ticks. */
+function clockNext(part) {
+  part.count = (part.count ?? 0) + 1;
+  if (part.count < CONFIG.clockHalfTicks) return part.out;
+  part.count = 0;
+  return part.out ? 0 : 1;
+}
+
 /** One tick. Returns true when any part output or wire value changed. */
 export function stepSimulation(circuit) {
   const index = circuit.inputIndex();
   const nextStates = new Map();
   for (const part of circuit.parts.values()) {
+    if (part.type === "CLOCK") { nextStates.set(part.id, clockNext(part)); continue; }
     const inputs = [];
     for (let pin = 0; pin < PARTS[part.type].inputs; pin++) inputs.push(index.get(circuit.key(part.id, pin))?.value ?? 0);
     nextStates.set(part.id, evaluateGate(part, inputs));

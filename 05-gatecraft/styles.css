@@ -30,6 +30,7 @@ body { display: flex; flex-direction: column; }
 @media (min-width: 1180px) {
   .tools { flex-direction: column; position: sticky; top: var(--s4); }
   .bin { grid-template-columns: 1fr; flex: none; }
+  .tools .edit { flex: none; }
 }
 .bin-part {
   display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s3); min-width: 0;
@@ -43,6 +44,12 @@ body { display: flex; flex-direction: column; }
 .icon .tag, .icon .value { display: none; }
 .ghost { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); padding-inline: var(--s4); border-radius: var(--radius); font-weight: 600; background: transparent; border: 1px solid var(--line); color: var(--fg); }
 .ghost:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+
+/* undo, redo, clear */
+.edit { display: flex; flex-wrap: wrap; gap: var(--s2); flex: 1 1 18rem; }
+.edit .line { flex: 1 1 4.5rem; justify-content: center; padding-inline: var(--s2); }
+.edit .ghost { flex: 1 1 100%; }
+.line:disabled:hover { border-color: var(--line); }
 
 /* demo circuits, export / import */
 .files { display: grid; gap: var(--s2); flex: 1 1 100%; align-content: start; }
@@ -103,6 +110,7 @@ body { display: flex; flex-direction: column; }
 .part[data-type="INPUT"] .knob { fill: var(--lo); stroke: none; }
 .part[data-type="INPUT"][data-state="1"] .knob { fill: var(--hi); }
 .part[data-type="INPUT"][data-state="1"] .value { fill: var(--hi); }
+.part[data-type="CLOCK"][data-state="1"] .wave { stroke: var(--hi); stroke-width: 2.5; }
 .part[data-type="LED"][data-state="1"] .body { fill: var(--hi); stroke: var(--pick); }
 .part[data-type="LED"][data-state="1"] .value { fill: var(--pick-ink); }
 .sel { fill: none; stroke: var(--pick); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0; pointer-events: none; }
@@ -130,7 +138,7 @@ kbd { font: 600 0.8rem var(--font-mono); padding: 1px 6px; border: 1px solid var
 
 @media (max-width: 760px) {
   .bin { grid-template-columns: repeat(3, minmax(0, 1fr)); flex-basis: 100%; }
-  .tools > .ghost { flex: 1 1 100%; }
+  .tools > .ghost, .edit { flex: 1 1 100%; }
   .bin-part { gap: var(--s1); padding-inline: var(--s2); justify-content: center; }
   .bin-part .icon { width: 30px; height: 23px; }
   .sim > button { flex: 1 1 8rem; }

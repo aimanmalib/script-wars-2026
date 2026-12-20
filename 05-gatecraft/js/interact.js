@@ -1,7 +1,7 @@
 // Pointer and keyboard editing: drag parts on the grid, wire pin to pin, delete wires on click, keyboard equivalents.
 import { CONFIG, PARTS } from "./config.js";
 
-export function createInteract(root, board, circuit, { say, onSelect }) {
+export function createInteract(root, board, circuit, { say, onSelect, onDragEnd = () => {} }) {
   let selected = null;
   let pending = null;   // { id, pin } where pin is "out" or an input index
   let drag = null;
@@ -88,7 +88,7 @@ export function createInteract(root, board, circuit, { say, onSelect }) {
     const { id, moved } = drag;
     drag = null;
     root.classList.remove("is-dragging");
-    if (moved) { const p = circuit.parts.get(id); if (p) say("moved", p); }
+    if (moved) { const p = circuit.parts.get(id); if (p) say("moved", p); onDragEnd(); }
     else if (e.type === "pointerup" && circuit.parts.get(id)?.type === "INPUT") { circuit.toggle(id); say("toggled", circuit.parts.get(id)); }
     board.partEl(id)?.focus({ preventScroll: true });
   }
@@ -147,5 +147,5 @@ export function createInteract(root, board, circuit, { say, onSelect }) {
     e.preventDefault();
   });
 
-  return { select, removeSelected, cancelWire, get selected() { return selected; } };
+  return { select, removeSelected, cancelWire, get selected() { return selected; }, get dragging() { return !!drag; } };
 }

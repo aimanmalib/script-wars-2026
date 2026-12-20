@@ -40,6 +40,20 @@
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Delete part
       </button>
+      <div class="edit" role="group" aria-label="Undo, redo and clear">
+        <button type="button" id="undo" class="line" disabled aria-keyshortcuts="Control+Z Meta+Z">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M2.5 6.5h7a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Undo
+        </button>
+        <button type="button" id="redo" class="line" disabled aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10.5 3.5l3 3-3 3M13.5 6.5h-7a4 4 0 0 0 0 8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Redo
+        </button>
+        <button type="button" id="clear" class="ghost" disabled>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11ZM5.5 5.5l5 5M10.5 5.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Clear board
+        </button>
+      </div>
       <div class="files">
         <h2 class="tools-head" id="presets-head">Demo circuits</h2>
         <div class="presets" id="presets" role="group" aria-labelledby="presets-head"></div>
@@ -85,7 +99,7 @@
         <p class="empty" id="empty">The board is empty. Add a part from the bin to start a circuit.</p>
       </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
-      <p class="keys" id="keys">Drag a part to move it. Click a wire to delete it. Keyboard: <kbd>Tab</kbd> to a part, arrow keys move it, <kbd>W</kbd> starts a wire from its output, then on the target part <kbd>Enter</kbd>, <kbd>1</kbd> or <kbd>2</kbd> picks the input. <kbd>Space</kbd> flips a toggle, <kbd>U</kbd> removes the wires into a part, <kbd>Delete</kbd> deletes it, <kbd>Esc</kbd> cancels. Anywhere on the page, <kbd>P</kbd> plays or pauses and <kbd>S</kbd> steps one tick.</p>
+      <p class="keys" id="keys">Drag a part to move it. Click a wire to delete it. Keyboard: <kbd>Tab</kbd> to a part, arrow keys move it, <kbd>W</kbd> starts a wire from its output, then on the target part <kbd>Enter</kbd>, <kbd>1</kbd> or <kbd>2</kbd> picks the input. <kbd>Space</kbd> flips a toggle, <kbd>U</kbd> removes the wires into a part, <kbd>Delete</kbd> deletes it, <kbd>Esc</kbd> cancels. Anywhere on the page, <kbd>P</kbd> plays or pauses and <kbd>S</kbd> steps one tick, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes and <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes.</p>
     </div>
   </main>
 </body>

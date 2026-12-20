@@ -52,5 +52,64 @@
         { "id": "w12", "from": "p4", "to": "p6", "pin": 0 }
       ]
     }
+  },
+  {
+    "id": "full-adder",
+    "name": "full adder",
+    "button": "Load full adder",
+    "icon": "XOR",
+    "hint": "Flip A, B and Cin: Sum is 1 when an odd number of them are 1, Cout when at least two are.",
+    "circuit": {
+      "app": "gatecraft",
+      "version": 1,
+      "parts": [
+        { "id": "p1", "type": "INPUT", "x": 2, "y": 2, "out": 0, "on": 0, "label": "A" },
+        { "id": "p2", "type": "INPUT", "x": 2, "y": 10, "out": 0, "on": 0, "label": "B" },
+        { "id": "p3", "type": "INPUT", "x": 2, "y": 20, "out": 0, "on": 0, "label": "Cin" },
+        { "id": "p4", "type": "XOR", "x": 12, "y": 4, "out": 0, "on": 0 },
+        { "id": "p5", "type": "XOR", "x": 24, "y": 8, "out": 0, "on": 0 },
+        { "id": "p6", "type": "AND", "x": 12, "y": 14, "out": 0, "on": 0 },
+        { "id": "p7", "type": "AND", "x": 24, "y": 18, "out": 0, "on": 0 },
+        { "id": "p8", "type": "OR", "x": 32, "y": 16, "out": 0, "on": 0 },
+        { "id": "p9", "type": "LED", "x": 38, "y": 8, "out": 0, "on": 0, "label": "Sum" },
+        { "id": "p10", "type": "LED", "x": 42, "y": 16, "out": 0, "on": 0, "label": "Cout" }
+      ],
+      "wires": [
+        { "id": "w11", "from": "p1", "to": "p4", "pin": 0 },
+        { "id": "w12", "from": "p2", "to": "p4", "pin": 1 },
+        { "id": "w13", "from": "p4", "to": "p5", "pin": 0 },
+        { "id": "w14", "from": "p3", "to": "p5", "pin": 1 },
+        { "id": "w15", "from": "p5", "to": "p9", "pin": 0 },
+        { "id": "w16", "from": "p1", "to": "p6", "pin": 0 },
+        { "id": "w17", "from": "p2", "to": "p6", "pin": 1 },
+        { "id": "w18", "from": "p4", "to": "p7", "pin": 0 },
+        { "id": "w19", "from": "p3", "to": "p7", "pin": 1 },
+        { "id": "w20", "from": "p6", "to": "p8", "pin": 0 },
+        { "id": "w21", "from": "p7", "to": "p8", "pin": 1 },
+        { "id": "w22", "from": "p8", "to": "p10", "pin": 0 }
+      ]
+    }
+  },
+  {
+    "id": "blinker",
+    "name": "clock blinker",
+    "button": "Load clock blinker",
+    "icon": "CLOCK",
+    "hint": "The clock flips every five ticks and the two lamps take turns. Pause, then Step to watch one tick at a time.",
+    "circuit": {
+      "app": "gatecraft",
+      "version": 1,
+      "parts": [
+        { "id": "p1", "type": "CLOCK", "x": 2, "y": 8, "out": 0, "on": 0, "label": "CLK" },
+        { "id": "p2", "type": "NOT", "x": 16, "y": 14, "out": 0, "on": 0 },
+        { "id": "p3", "type": "LED", "x": 30, "y": 8, "out": 0, "on": 0, "label": "A" },
+        { "id": "p4", "type": "LED", "x": 30, "y": 14, "out": 0, "on": 0, "label": "B" }
+      ],
+      "wires": [
+        { "id": "w5", "from": "p1", "to": "p3", "pin": 0 },
+        { "id": "w6", "from": "p1", "to": "p2", "pin": 0 },
+        { "id": "w7", "from": "p2", "to": "p4", "pin": 0 }
+      ]
+    }
   }
 ]

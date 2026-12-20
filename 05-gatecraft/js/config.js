@@ -22,6 +22,10 @@ export const CONFIG = {
   maxLabel: 12,        // longest part label an imported file may carry
   revokeMs: 1000,      // keep an export's object URL alive this long after the download starts
   presets: "data/presets.json", // the one-click demo circuits
+  firstVisitPreset: "sr-latch", // a first visit (nothing saved yet) opens on this demo; "" opens an empty board
+  blankParam: "blank",  // ?blank in the address opens an empty board even on a first visit
+  historyLimit: 100,   // undo steps kept
+  clockHalfTicks: 5,   // a Clock part flips its output every 5 ticks: one full cycle per second at 10 ticks/s
 };
 
 /** Part types: inputs = input pin count, output = has an output pin. Order = order of the parts bin. */
@@ -34,4 +38,5 @@ export const PARTS = {
   NOR: { inputs: 2, output: true },
   INPUT: { inputs: 0, output: true },
   LED: { inputs: 1, output: false },
+  CLOCK: { inputs: 0, output: true },
 };

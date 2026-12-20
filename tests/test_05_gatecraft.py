@@ -7,11 +7,11 @@ URL = "05-gatecraft/"
 CELL = 20
 TYPES = ["AND", "OR", "XOR", "NOT", "INPUT", "LED"]   # the six parts CP1 names
 EXTRA = ["NAND", "NOR"]                              # CP2: the two-gate SR latch of the brief needs NOR (or NAND)
-pending = pytest.mark.skip(reason="pending: later checkpoint")
 
 
-def ready(open_page):
-    pg = open_page(URL)
+def ready(open_page, first_visit=False):
+    """?blank opens an empty board; a real first visit opens on the SR latch demo."""
+    pg = open_page(URL if first_visit else URL + "?blank")
     pg.wait_for_selector("html[data-ready]", timeout=20000)
     return pg
 
@@ -81,7 +81,7 @@ def test_fixed_grid_workspace_renders(open_page, setup):
     assert board.bounding_box()["width"] == pytest.approx(960, abs=1)
     srcs = page.evaluate("[...document.scripts].map(s => s.src).filter(Boolean)")
     assert srcs and all(s.startswith(page.url.split("05-gatecraft/")[0]) for s in srcs), srcs
-    assert page.locator(".bin-part").count() == len(TYPES + EXTRA)
+    assert page.locator(".bin-part").count() == len(TYPES + EXTRA) + 1   # + the optional Clock pulse
     assert page.locator("#empty").is_visible()
     no_horizontal_overflow(page)
     tap_targets(page)
@@ -289,8 +289,3 @@ def test_sr_latch_feedback_without_overflow(open_page, setup):
     page.keyboard.press("p")
     page.wait_for_function("t => Number(document.querySelector('#count-ticks').textContent) > t + 20", arg=ticks(page), timeout=10000)
 
-
-@pending
-def test_optional_clock_undo_or_timing_diagram(open_page, setup):
-    """optional: (Optional) Add a Clock Pulse component, Undo/Redo, or a live square-wave Timing Diagram."""
-    raise NotImplementedError

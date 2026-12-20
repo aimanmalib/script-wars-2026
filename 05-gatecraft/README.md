@@ -2,11 +2,13 @@
 
 **Live:** https://aimanmalib.github.io/script-wars-2026/05-gatecraft/ · Brief: [docs/brief/05-gatecraft.md](../docs/brief/05-gatecraft.md)
 
-A logic bench on a fixed 48 × 30 grid, drawn in SVG. Place AND, OR, XOR, NOT, NAND and NOR gates, toggle inputs and LEDs, drag
+A logic bench on a fixed 48 × 30 grid, drawn in SVG. Place AND, OR, XOR, NOT, NAND and NOR gates, toggle inputs, a clock pulse and LEDs, drag
 them around, wire an output pin to an input pin, and watch HIGH and LOW move through the circuit tick by tick. Play, Pause, Step and a tick-speed slider drive the
 simulation, so feedback circuits such as a two-NOR SR latch run without recursion.
 
-One click on **Load SR latch** or **Load half adder** puts a working demo on the board. **Export JSON** downloads the
+A first visit opens on the SR latch demo, ready to run; **Clear board** starts from scratch. One click on **Load SR
+latch**, **Load half adder**, **Load full adder** or **Load clock blinker** puts a working demo on the board. **Undo**
+and **Redo** (or <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>) step through every edit, demo load and import. **Export JSON** downloads the
 board as a file, **Import JSON** loads one back after checking it, and every edit is auto-saved to `localStorage`, so a
 reload brings the board back.
 
@@ -16,13 +18,16 @@ reload brings the board back.
 |---|---|
 | ![GateCraft in the dark theme on a 1280 px screen with the SR latch demo set](assets/desktop-dark.jpg) | ![GateCraft on an iPhone 13 screen: parts bin, simulation controls and the board](assets/phone-dark.jpg) |
 
-Status: all three checkpoints are built. The optional story (clock, undo/redo or timing diagram) is not built yet; its
-test stays marked pending.
+Status: all three checkpoints and the optional story are built. Story 10 asks for one of a clock pulse, undo/redo or
+a timing diagram; the bench has the first two: Undo/Redo over whole-board snapshots, and a **Clock** part that flips its
+output every 5 ticks (`clockHalfTicks` in `js/config.js`) and follows Pause and Step like every other part.
 
 ## User stories → tests
 
-Every row is a test in [tests/test_05_gatecraft.py](../tests/test_05_gatecraft.py) (stories 1–7 and 10) or
-[tests/test_05_gatecraft_cp3.py](../tests/test_05_gatecraft_cp3.py) (stories 8, 9, 11, 12), run in Chromium at 1280, 768 and
+Every row is a test in [tests/test_05_gatecraft.py](../tests/test_05_gatecraft.py) (stories 1–7),
+[tests/test_05_gatecraft_cp3.py](../tests/test_05_gatecraft_cp3.py) (stories 8, 9, 11, 12) or
+[tests/test_05_gatecraft_history.py](../tests/test_05_gatecraft_history.py) (story 10, plus the clock, the clock and
+full adder demos and the first visit), run in Chromium at 1280, 768 and
 360 px and in WebKit with the iPhone 13 profile. Any console error or warning fails the test.
 
 | # | User story | Scope | Test | Status |
@@ -36,7 +41,7 @@ Every row is a test in [tests/test_05_gatecraft.py](../tests/test_05_gatecraft.p
 | 7 | Deleting a gate removes every attached wire | CP1 | `test_deleting_gate_removes_its_wires` | ✅ |
 | 8 | One-click demo preset | CP3 | `test_one_click_preset` | ✅ |
 | 9 | JSON export and import, auto-save to localStorage | CP3 | `test_json_export_import_and_autosave` | ✅ |
-| 10 | Optional: clock pulse, undo/redo or timing diagram | optional | `test_optional_clock_undo_or_timing_diagram` | pending |
+| 10 | Optional: clock pulse, undo/redo or timing diagram | optional | `test_optional_clock_undo_or_timing_diagram`, `test_clock_pulse_flips_every_half_period_and_steps` | ✅ |
 | 11 | Zero console errors across wiring, deletion and JSON import/export | core | `test_zero_console_errors_wiring_and_io` | ✅ |
 | 12 | README documents the tick loop and JSON schema, with screenshots | core | `test_readme_documents_tick_loop_and_schema` | ✅ |
 
@@ -51,7 +56,8 @@ ES modules do not load from `file://`; opened from disk the page says so instead
 |---|---|
 | `js/config.js` | Every number and list: grid size, part footprint, tick-speed stops, drag threshold, the part types |
 | `js/circuit.js` | Graph state: `parts` and `wires` maps, `add`, `move`, `remove`, `connect`, `disconnect`, `snapshot`, `restore`, change events |
-| `js/sim.js` | `stepSimulation(circuit)`: every part reads the previous tick's wire values into `nextStates`, then all outputs and wires are written at once |
+| `js/sim.js` | `stepSimulation(circuit)`: every part reads the previous tick's wire values into `nextStates`, then all outputs and wires are written at once; a Clock part counts ticks instead of reading inputs |
+| `js/history.js` | `createHistory`: undo and redo stacks of `circuit.snapshot()` copies; one entry per finished edit (a whole drag is one), input toggles excluded |
 | `js/shapes.js` | Gate symbols as SVG paths and the pin positions the wires meet |
 | `js/loop.js` | `createLoop`: the fixed-rate tick loop on animation frames with `play`, `pause`, `step` and `setSpeed` |
 | `js/board.js` | Renders the grid, parts and wires, and paints HIGH / LOW after each tick |
@@ -66,7 +72,8 @@ LOW pin is hollow; toggles and LEDs print `1` or `0`.
 Keyboard: <kbd>Tab</kbd> to a part, arrow keys move it one cell, <kbd>W</kbd> starts a wire from its output, then on
 the target part <kbd>Enter</kbd> (first free input), <kbd>1</kbd> or <kbd>2</kbd> picks the input. <kbd>Space</kbd>
 flips a toggle, <kbd>U</kbd> removes the wires into a part, <kbd>Delete</kbd> deletes it, <kbd>Esc</kbd> cancels.
-Anywhere on the page <kbd>P</kbd> plays or pauses and <kbd>S</kbd> steps one tick; the speed slider takes arrow keys,
+Anywhere on the page <kbd>P</kbd> plays or pauses, <kbd>S</kbd> steps one tick, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes and
+<kbd>Ctrl</kbd>+<kbd>Y</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>) redoes; the speed slider takes arrow keys,
 <kbd>Home</kbd> and <kbd>End</kbd>.
 
 ### The tick loop
@@ -163,5 +170,9 @@ and `circuit.restore` sets `seq` to one past the highest number in any imported 
 - The simulation runs on page load at 10 ticks per second; Step pauses it first.
 - A NOR latch that starts with both inputs LOW and both outputs LOW oscillates until S or R is set, as the real
   circuit would; the loop keeps ticking through it.
-- A preset or an import replaces the whole board. Export first to keep the current one.
+- A preset or an import replaces the whole board; Undo brings the old one back.
+- Undo covers edits (add, move, wire, delete, clear, demo, import). Flipping a toggle input is using the circuit, so it
+  is not an undo step. History lives in memory and starts fresh on each page load.
+- A first visit (nothing saved in this browser) opens on the SR latch demo so the bench is never blank on arrival.
+  `?blank` in the address opens an empty board instead.
 - "Export and import as JSON files": export downloads `gatecraft-circuit.json`; import reads a file picked from disk.
