@@ -1,5 +1,5 @@
 {
- "passed": 286,
+ "passed": 291,
  "failed": 0,
  "skipped": 4,
  "pending": 4,
@@ -42,7 +42,7 @@
    "passed": 29
   },
   "tests/test_hub.py": {
-   "passed": 12
+   "passed": 17
   },
   "tests/test_semak_vanilla.py": {
    "passed": 5
@@ -157,17 +157,20 @@
   "tests/test_file_protocol.py|webkit-iphone13": {
    "passed": 14
   },
+  "tests/test_hub.py|-": {
+   "passed": 1
+  },
   "tests/test_hub.py|chromium-1280": {
-   "passed": 3
+   "passed": 4
   },
   "tests/test_hub.py|chromium-360": {
-   "passed": 3
+   "passed": 4
   },
   "tests/test_hub.py|chromium-768": {
-   "passed": 3
+   "passed": 4
   },
   "tests/test_hub.py|webkit-iphone13": {
-   "passed": 3
+   "passed": 4
   },
   "tests/test_semak_vanilla.py|-": {
    "passed": 5

@@ -4,7 +4,7 @@ Written by `python3 tools/uji.py --semua`; do not edit by hand. Every test runs 
 against a local server that mirrors the GitHub Pages path. A console error or warning, an uncaught exception,
 a failed request or an HTTP status of 400 or more fails the test.
 
-- Checks passed: **286**
+- Checks passed: **291**
 - Checks failed: **0**
 - Skipped (mission not built yet): **4**
 - Skipped for any other reason: **0**
@@ -22,7 +22,7 @@ a failed request or an HTTP status of 400 or more fails the test.
 | `tests/test_05_gatecraft.py` | 7 passed | 7 passed | 7 passed | 7 passed |
 | `tests/test_05_gatecraft_cp3.py` | 4 passed | 4 passed | 4 passed | 4 passed |
 | `tests/test_file_protocol.py` | 14 passed | not run | not run | 14 passed |
-| `tests/test_hub.py` | 3 passed | 3 passed | 3 passed | 3 passed |
+| `tests/test_hub.py` | 4 passed | 4 passed | 4 passed | 4 passed |
 | `tests/test_semak_vanilla.py` | 5 passed, 0 failed (static, no browser) | | | |
 
 "not run" means the file does not collect tests for that setup (the file:// checks run once per engine).
