@@ -1,8 +1,8 @@
 {
- "passed": 174,
+ "passed": 190,
  "failed": 0,
- "skipped": 112,
- "pending": 112,
+ "skipped": 96,
+ "pending": 96,
  "skipped_other": 0,
  "configs": 4,
  "setups": [
@@ -30,7 +30,10 @@
   },
   "tests/test_05_gatecraft.py": {
    "passed": 28,
-   "skipped": 20
+   "skipped": 4
+  },
+  "tests/test_05_gatecraft_cp3.py": {
+   "passed": 16
   },
   "tests/test_file_protocol.py": {
    "passed": 29
@@ -86,7 +89,7 @@
    "passed": 12
   },
   "tests/test_05_gatecraft.py|-": {
-   "skipped": 20
+   "skipped": 4
   },
   "tests/test_05_gatecraft.py|chromium-1280": {
    "passed": 7
@@ -99,6 +102,18 @@
   },
   "tests/test_05_gatecraft.py|webkit-iphone13": {
    "passed": 7
+  },
+  "tests/test_05_gatecraft_cp3.py|chromium-1280": {
+   "passed": 4
+  },
+  "tests/test_05_gatecraft_cp3.py|chromium-360": {
+   "passed": 4
+  },
+  "tests/test_05_gatecraft_cp3.py|chromium-768": {
+   "passed": 4
+  },
+  "tests/test_05_gatecraft_cp3.py|webkit-iphone13": {
+   "passed": 4
   },
   "tests/test_file_protocol.py|-": {
    "passed": 1
