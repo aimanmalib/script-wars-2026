@@ -106,9 +106,11 @@ def test_virtual_scroll_height_without_drift(open_page, setup):
     """CP1: Implement smooth virtual scrolling with accurate scrollbar height and zero row overlap or drift."""
     page = ready(open_page)
     pause(page)
+    # The stream keeps adding logs while paused, so the count and the height are read in ONE call, on a settled frame.
+    page.wait_for_function("""row => { const n = Number(document.querySelector('#stat-filtered').textContent.replace(/[^0-9]/g, ''));
+        return n > 0 && document.querySelector('#log-pane').scrollHeight === n * row; }""", arg=ROW, timeout=5000)
     filtered = num(page, "#stat-filtered")
     pane = page.locator("#log-pane")
-    assert pane.evaluate("el => el.scrollHeight") == filtered * ROW
     for top in (0, 240000, 600001, filtered * ROW):
         pane.evaluate("(el, t) => { el.scrollTop = t; }", top)
         frame(page)
