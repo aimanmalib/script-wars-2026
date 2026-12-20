@@ -139,3 +139,35 @@ def test_clock_and_full_adder_demos(open_page, setup):
     press(page, setup, part(page, labels["Cin"]))
     page.wait_for_function("id => document.querySelector(`.part[data-id='${id}']`).dataset.state === '0'", arg=labels["Sum"], timeout=5000)
     assert led_state(page, labels["Cout"]) == "1"
+
+
+def test_timing_diagram_traces_inputs_clock_and_leds(open_page, setup):
+    """optional: a live square-wave timing diagram, one row per toggle, clock and LED, that follows Pause and Step."""
+    page = ready(open_page)
+    assert page.locator(".timing-empty").is_visible()
+    clk = add(page, setup, "CLOCK")
+    led = add(page, setup, "LED")
+    add(page, setup, "AND")                                    # gates are not traced
+    wire(page, clk, led, 0, setup)
+    page.wait_for_function("() => document.querySelectorAll('#timing .trace').length === 2")
+    assert page.locator(".timing-empty").is_hidden()
+    assert sorted(page.eval_on_selector_all("#timing .trace", "ts => ts.map(t => t.dataset.type)")) == ["CLOCK", "LED"]
+    # the clock row is a square wave: its path climbs and falls
+    page.wait_for_function("id => (document.querySelector(`#timing .trace[data-id='${id}'] .trace-wave`).getAttribute('d').match(/V/g) || []).length > 12", arg=clk, timeout=8000)
+    # paused, the diagram stands still; each Step adds exactly one sample
+    press(page, setup, page.locator("#play"))
+    sel = f"#timing .trace[data-id='{clk}'] .trace-wave"
+    still = page.locator(sel).get_attribute("d")
+    page.wait_for_timeout(600)
+    assert page.locator(sel).get_attribute("d") == still
+    flips = []
+    for _ in range(13):                                         # not a whole number of clock periods, so the wave shifts
+        page.keyboard.press("s")
+        flips.append(page.locator(sel).get_attribute("data-last"))
+    assert page.locator(sel).get_attribute("d") != still
+    assert flips[:10].count("1") == 5 and flips[:10].count("0") == 5, flips
+    # deleting a part drops its row
+    part(page, led).focus()
+    page.keyboard.press("Delete")
+    page.wait_for_function("() => document.querySelectorAll('#timing .trace').length === 1")
+    no_horizontal_overflow(page)

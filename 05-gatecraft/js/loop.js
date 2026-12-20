@@ -3,13 +3,13 @@
 import { CONFIG } from "./config.js";
 import { stepSimulation } from "./sim.js";
 
-export function createLoop(circuit, onTicks) {
+export function createLoop(circuit, onTicks, onEach = () => {}) {
   let playing = CONFIG.playing, speed = CONFIG.speedIndex, ticks = 0, last = 0, owed = 0;
   const tickMs = () => 1000 / CONFIG.speeds[speed];
 
   function run(n) {
     let changed = false;
-    for (let i = 0; i < n; i++) { changed = stepSimulation(circuit) || changed; ticks++; }
+    for (let i = 0; i < n; i++) { changed = stepSimulation(circuit) || changed; ticks++; onEach(ticks); }
     onTicks(ticks, changed);
   }
 

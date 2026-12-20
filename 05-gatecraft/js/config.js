@@ -25,6 +25,9 @@ export const CONFIG = {
   firstVisitPreset: "sr-latch", // a first visit (nothing saved yet) opens on this demo; "" opens an empty board
   blankParam: "blank",  // ?blank in the address opens an empty board even on a first visit
   historyLimit: 100,   // undo steps kept
+  timingTicks: 40,     // the timing diagram shows the last 40 ticks
+  timingRowH: 28,      // px per timing diagram row
+  timingLabelW: 64,    // px kept for the row names on the left of the timing diagram
   clockHalfTicks: 5,   // a Clock part flips its output every 5 ticks: one full cycle per second at 10 ticks/s
 };
 

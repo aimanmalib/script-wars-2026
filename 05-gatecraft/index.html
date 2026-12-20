@@ -98,6 +98,11 @@
         <svg id="board" class="board" role="group" aria-label="Circuit board, 48 by 30 grid" aria-describedby="keys"></svg>
         <p class="empty" id="empty">The board is empty. Add a part from the bin to start a circuit.</p>
       </div>
+      <section class="timing" data-traces="0" aria-labelledby="timing-head">
+        <h2 class="tools-head" id="timing-head">Timing diagram</h2>
+        <svg id="timing" class="timing-svg" role="img" aria-label="Square waves of every toggle, clock and LED over the last 40 ticks, newest on the right"></svg>
+        <p class="timing-empty">Add a toggle, a clock or an LED and its signal is traced here, tick by tick.</p>
+      </section>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="keys" id="keys">Drag a part to move it. Click a wire to delete it. Keyboard: <kbd>Tab</kbd> to a part, arrow keys move it, <kbd>W</kbd> starts a wire from its output, then on the target part <kbd>Enter</kbd>, <kbd>1</kbd> or <kbd>2</kbd> picks the input. <kbd>Space</kbd> flips a toggle, <kbd>U</kbd> removes the wires into a part, <kbd>Delete</kbd> deletes it, <kbd>Esc</kbd> cancels. Anywhere on the page, <kbd>P</kbd> plays or pauses and <kbd>S</kbd> steps one tick, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes and <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes.</p>
     </div>

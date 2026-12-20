@@ -133,6 +133,16 @@ body { display: flex; flex-direction: column; }
 .pending { fill: none; stroke: var(--pick); stroke-width: 2; stroke-dasharray: 4 4; pointer-events: none; }
 
 .status { min-height: 3.1em; color: var(--fg); }
+
+/* timing diagram: one square wave per toggle, clock and LED; newest tick on the right */
+.timing { display: grid; gap: var(--s2); }
+.timing-svg { display: block; width: 100%; border: 1px solid var(--bench-line); border-radius: var(--radius); background: var(--bench-bg); }
+.timing[data-traces="0"] .timing-svg, .timing:not([data-traces="0"]) .timing-empty { display: none; }
+.timing-empty { color: var(--muted); font-size: 0.9rem; }
+.trace-rule { stroke: var(--bench-line); }
+.trace-name { fill: var(--bench-muted); font: 600 12px var(--font-mono); }
+.trace-wave { fill: none; stroke: var(--bench-fg); stroke-width: 1.5; stroke-linejoin: round; }
+.trace[data-type="CLOCK"] .trace-wave, .trace[data-type="LED"] .trace-wave { stroke: var(--hi); stroke-width: 2; }
 .keys { color: var(--muted); font-size: 0.9rem; }
 kbd { font: 600 0.8rem var(--font-mono); padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); }
 

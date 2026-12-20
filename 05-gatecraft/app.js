@@ -8,6 +8,7 @@ import { createInteract } from "./js/interact.js";
 import { partIcon } from "./js/shapes.js";
 import { download, parse, readFile, toFile } from "./js/io.js";
 import { createHistory } from "./js/history.js";
+import { createTiming } from "./js/timing.js";
 
 const STRINGS = {
   names: { AND: "AND gate", OR: "OR gate", XOR: "XOR gate", NOT: "NOT gate", NAND: "NAND gate", NOR: "NOR gate", INPUT: "Toggle input", LED: "LED output", CLOCK: "Clock pulse" },
@@ -141,10 +142,15 @@ circuit.on(() => {
 // Simulation controls: Play/Pause, Step and the tick-speed slider drive the tick loop in js/loop.js.
 const tickOut = $("#count-ticks");
 const playBtn = $("#play"), stepBtn = $("#step"), speedIn = $("#speed"), speedOut = $("#speed-out");
+// The timing diagram samples once per simulated tick (so it follows Pause and Step) and repaints once per frame.
+const timing = createTiming($("#timing"), circuit, { name: (p) => (p.label || p.id).slice(0, 7) });
 const loop = createLoop(circuit, (ticks, changed) => {
   if (changed) board.paint();
   tickOut.textContent = ticks;
-});
+  timing.paint();
+}, () => timing.sample());
+circuit.on(() => timing.paint());
+addEventListener("resize", () => timing.paint());
 
 function showPlaying() {
   playBtn.dataset.state = loop.playing ? "playing" : "paused";

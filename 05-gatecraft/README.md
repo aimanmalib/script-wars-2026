@@ -19,15 +19,17 @@ reload brings the board back.
 | ![GateCraft in the dark theme on a 1280 px screen with the SR latch demo set](assets/desktop-dark.jpg) | ![GateCraft on an iPhone 13 screen: parts bin, simulation controls and the board](assets/phone-dark.jpg) |
 
 Status: all three checkpoints and the optional story are built. Story 10 asks for one of a clock pulse, undo/redo or
-a timing diagram; the bench has the first two: Undo/Redo over whole-board snapshots, and a **Clock** part that flips its
-output every 5 ticks (`clockHalfTicks` in `js/config.js`) and follows Pause and Step like every other part.
+a timing diagram; the bench has all three: Undo/Redo over whole-board snapshots, a **Clock** part that flips its
+output every 5 ticks (`clockHalfTicks` in `js/config.js`), and a live **timing diagram** under the board with one square
+wave per toggle, clock and LED over the last 40 ticks. The clock and the diagram both run inside the tick, so Pause
+freezes them and Step moves them exactly one tick.
 
 ## User stories → tests
 
 Every row is a test in [tests/test_05_gatecraft.py](../tests/test_05_gatecraft.py) (stories 1–7),
 [tests/test_05_gatecraft_cp3.py](../tests/test_05_gatecraft_cp3.py) (stories 8, 9, 11, 12) or
-[tests/test_05_gatecraft_history.py](../tests/test_05_gatecraft_history.py) (story 10, plus the clock, the clock and
-full adder demos and the first visit), run in Chromium at 1280, 768 and
+[tests/test_05_gatecraft_history.py](../tests/test_05_gatecraft_history.py) (story 10, plus the clock, the timing
+diagram, the clock and full adder demos and the first visit), run in Chromium at 1280, 768 and
 360 px and in WebKit with the iPhone 13 profile. Any console error or warning fails the test.
 
 | # | User story | Scope | Test | Status |
@@ -41,7 +43,7 @@ full adder demos and the first visit), run in Chromium at 1280, 768 and
 | 7 | Deleting a gate removes every attached wire | CP1 | `test_deleting_gate_removes_its_wires` | ✅ |
 | 8 | One-click demo preset | CP3 | `test_one_click_preset` | ✅ |
 | 9 | JSON export and import, auto-save to localStorage | CP3 | `test_json_export_import_and_autosave` | ✅ |
-| 10 | Optional: clock pulse, undo/redo or timing diagram | optional | `test_optional_clock_undo_or_timing_diagram`, `test_clock_pulse_flips_every_half_period_and_steps` | ✅ |
+| 10 | Optional: clock pulse, undo/redo or timing diagram | optional | `test_optional_clock_undo_or_timing_diagram`, `test_clock_pulse_flips_every_half_period_and_steps`, `test_timing_diagram_traces_inputs_clock_and_leds` | ✅ |
 | 11 | Zero console errors across wiring, deletion and JSON import/export | core | `test_zero_console_errors_wiring_and_io` | ✅ |
 | 12 | README documents the tick loop and JSON schema, with screenshots | core | `test_readme_documents_tick_loop_and_schema` | ✅ |
 
@@ -57,6 +59,7 @@ ES modules do not load from `file://`; opened from disk the page says so instead
 | `js/config.js` | Every number and list: grid size, part footprint, tick-speed stops, drag threshold, the part types |
 | `js/circuit.js` | Graph state: `parts` and `wires` maps, `add`, `move`, `remove`, `connect`, `disconnect`, `snapshot`, `restore`, change events |
 | `js/sim.js` | `stepSimulation(circuit)`: every part reads the previous tick's wire values into `nextStates`, then all outputs and wires are written at once; a Clock part counts ticks instead of reading inputs |
+| `js/timing.js` | `createTiming`: samples every toggle, clock and LED once per tick (`timingTicks` kept) and draws each as an SVG square wave |
 | `js/history.js` | `createHistory`: undo and redo stacks of `circuit.snapshot()` copies; one entry per finished edit (a whole drag is one), input toggles excluded |
 | `js/shapes.js` | Gate symbols as SVG paths and the pin positions the wires meet |
 | `js/loop.js` | `createLoop`: the fixed-rate tick loop on animation frames with `play`, `pause`, `step` and `setSpeed` |
