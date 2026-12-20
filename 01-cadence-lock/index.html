@@ -24,11 +24,94 @@
   <div class="file-notice" role="note">
     <p><strong>Open this page through a local web server.</strong> Browsers do not load ES modules from <code>file://</code>, so the page cannot start from disk. From the repository folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/01-cadence-lock/</code>.</p>
   </div>
-  <main class="wrap">
-    <p><a href="../">All missions</a></p>
-    <h1>CadenceLock (Lite)</h1>
-    <p class="hint">A keystroke rhythm authenticator: it checks the timing between your keystrokes, not just the passphrase.</p>
-    <p id="status" class="status" role="status">This mission is being built. Each checkpoint appears here once its tests pass.</p>
+  <a class="skip-link" href="#unlock-input">Skip to the unlock field</a>
+  <header class="head">
+    <a class="back" href="../">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      All missions
+    </a>
+    <h1>CadenceLock</h1>
+    <p class="lede">A lock that listens to how you type. Teach it your passphrase three times, then it opens only for the same rhythm between your keys.</p>
+  </header>
+
+  <main class="lockbox" id="lockbox">
+    <section class="panel enroll" aria-labelledby="enroll-title">
+      <h2 id="enroll-title">Enroll your rhythm</h2>
+      <form id="enroll-form" class="entry" novalidate>
+        <label for="enroll-input">Passphrase</label>
+        <div class="row">
+          <input id="enroll-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="script wars 2026" aria-describedby="enroll-msg">
+          <button type="submit" id="enroll-btn" class="primary">Record sample</button>
+        </div>
+        <ol class="pips" id="pips" aria-label="Samples recorded"></ol>
+        <p id="enroll-msg" class="msg" role="status" aria-live="polite"></p>
+        <div class="enrolled" id="enrolled" hidden>
+          <button type="button" id="forget" class="ghost">Re-enroll</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel unlock" aria-labelledby="unlock-title">
+      <h2 id="unlock-title">Unlock</h2>
+      <form id="unlock-form" class="entry" novalidate>
+        <label for="unlock-input">Type the passphrase in your rhythm</label>
+        <div class="row">
+          <input id="unlock-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="unlock-msg" aria-keyshortcuts="Escape">
+          <button type="submit" id="unlock-btn" class="primary">Try to unlock</button>
+        </div>
+        <p id="unlock-msg" class="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="panel settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Strictness</h2>
+      <div class="tol">
+        <label for="tolerance">Tolerance</label>
+        <output id="tol-out" for="tolerance"></output>
+      </div>
+      <input id="tolerance" type="range" aria-describedby="tol-help">
+      <p id="tol-help" class="help">How far your rhythm may drift. Lower is stricter: the pass mark is 100% minus the tolerance.</p>
+      <fieldset class="modes">
+        <legend>Compare by</legend>
+        <label class="mode"><input type="radio" name="mode" value="strict"> <span><strong>Strict milliseconds</strong> Each gap must match its enrolled time.</span></label>
+        <label class="mode"><input type="radio" name="mode" value="normalized"> <span><strong>Normalized rhythm</strong> Typing faster or slower is fine if the proportions hold.</span></label>
+      </fieldset>
+    </section>
+
+    <section class="stage" aria-labelledby="stage-title">
+      <h2 id="stage-title" class="visually-hidden">Result and cadence</h2>
+      <output id="verdict" class="verdict" data-state="idle" aria-live="polite">
+        <svg class="lock" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">
+          <path class="shackle" d="M15 22v-7a9 9 0 0 1 18 0v7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <rect x="9" y="21" width="30" height="22" rx="5" fill="currentColor"/>
+          <circle class="hole" cx="24" cy="31" r="3"/>
+          <path class="hole" d="M22.6 32h2.8l1 6h-4.8z"/>
+        </svg>
+        <span class="v-text"><strong id="v-title">Locked</strong><span id="v-detail">Enroll a passphrase to start.</span></span>
+        <span class="v-score" id="v-score" aria-hidden="true"></span>
+      </output>
+      <figure class="cadence">
+        <figcaption>
+          <span id="strip-title">Cadence</span>
+          <span class="legend"><span class="key exp">enrolled gap</span><span class="key act">typed gap</span></span>
+        </figcaption>
+        <div class="plot">
+          <span class="scale" id="scale" aria-hidden="true"></span>
+          <ol class="strip" id="strip" aria-labelledby="strip-title" tabindex="0"></ol>
+          <p class="strip-empty" id="strip-empty">Type a passphrase and each gap between two keys becomes a bar here.</p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="panel history" aria-labelledby="history-title">
+      <div class="h-head">
+        <h2 id="history-title">Attempt history</h2>
+        <button type="button" id="clear-history" class="ghost small">Clear</button>
+      </div>
+      <ol class="attempts" id="history"></ol>
+      <p id="history-empty" class="help">No unlock attempts yet. The last five appear here with their match score.</p>
+    </section>
   </main>
+  <p class="keys"><kbd>Enter</kbd> records or checks · <kbd>Esc</kbd> clears the field · <kbd>Tab</kbd> moves between controls · pasting is blocked on purpose</p>
 </body>
 </html>

@@ -5,6 +5,8 @@
 
 Writes <mission>/assets/desktop-light.jpg, desktop-dark.jpg (Chromium 1280x800) and phone-dark.jpg (WebKit iPhone 13).
 With --search, types the text into #q and presses Next match before the capture. Each --click selector is clicked in order.
+Each --type "SELECTOR::TEXT[@FACTOR]" focuses the field, types TEXT key by key with the --rhythm gaps (ms, cycled,
+multiplied by FACTOR) and presses Enter — real keystrokes, so pages that time typing see a real rhythm.
 """
 from __future__ import annotations
 
@@ -24,6 +26,8 @@ def main() -> int:
     ap.add_argument("mission")
     ap.add_argument("--search", default="")
     ap.add_argument("--click", action="append", default=[], help="CSS selector to click before the capture (repeatable, in order)")
+    ap.add_argument("--type", action="append", default=[], help='"SELECTOR::TEXT[@FACTOR]" typed with --rhythm, then Enter')
+    ap.add_argument("--rhythm", default="120", help="comma-separated gaps in ms between keys for --type (cycled)")
     ap.add_argument("--wait", type=int, default=2500, help="ms to let the page stream before the capture")
     args = ap.parse_args()
     out = ROOT / args.mission / "assets"
@@ -53,6 +57,17 @@ def main() -> int:
                 page.wait_for_timeout(400)
                 page.locator("#next").click()
                 page.wait_for_timeout(300)
+            rhythm = [float(x) for x in args.rhythm.split(",")]
+            for spec in args.type:
+                sel, text = spec.split("::", 1)
+                text, _, factor = text.partition("@")
+                page.locator(sel).focus()
+                for i, ch in enumerate(text):
+                    if i:
+                        page.wait_for_timeout(rhythm[(i - 1) % len(rhythm)] * float(factor or 1))
+                    page.keyboard.type(ch)
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(400)
             for sel in args.click:
                 page.locator(sel).first.click()
                 page.wait_for_timeout(400)
