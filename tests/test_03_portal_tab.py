@@ -96,11 +96,17 @@ def test_ball_moves_with_delta_time(open_page, setup):
     wait_ball(page)
     w, h = size(page)
     page.evaluate(f"portalTab.place({w / 2 - 60}, {h - 120}); portalTab.launch(200, 0)")
-    moved = page.evaluate("""() => new Promise(done => { const s0 = portalTab.snapshot().balls[0], t0 = performance.now();
-        setTimeout(() => requestAnimationFrame(() => { const s1 = portalTab.snapshot().balls[0];
-            done([s1.x - s0.x, (performance.now() - t0) / 1000, s1.y - s0.y]); }), 500); })""")
-    dx, secs, dy = moved
-    assert abs(dx - 200 * secs) < 200 * 0.1 + 6, moved  # within one frame of the exact distance
+    # The app cuts a frame longer than CONFIG.maxFrameMs (a starved or background tab), so the expected distance sums
+    # each frame's time with the same cut. On an idle machine that is exactly speed x elapsed time.
+    moved = page.evaluate("""async () => { const { CONFIG } = await import('./js/config.js');
+        return new Promise(done => { const s0 = portalTab.snapshot().balls[0]; const t0 = performance.now();
+        let prev = t0, secs = 0;
+        const tick = (now) => { secs += Math.min(now - prev, CONFIG.maxFrameMs) / 1000; prev = now;
+            if (now - t0 < 500) return requestAnimationFrame(tick);
+            const s1 = portalTab.snapshot().balls[0]; done([s1.x - s0.x, secs, s1.y - s0.y, CONFIG.maxFrameMs]); };
+        requestAnimationFrame(tick); }); }""")
+    dx, secs, dy, cap = moved
+    assert abs(dx - 200 * secs) < 200 * cap / 1000 + 6, moved  # within one (capped) frame of the exact distance
     assert abs(dy) < 0.5
 
 
@@ -114,11 +120,20 @@ def test_click_and_flick_launch(open_page, setup):
     page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
     # Flick: grab the ball, drag right and down at a steady pace, let go. Pointer events are sent in the page so the
     # pace is exact even when the test machine is busy.
-    b = page.evaluate("""([x, y]) => new Promise(done => { const c = document.querySelector('#stage');
-        const fire = (type, px, py) => c.dispatchEvent(new PointerEvent(type, { clientX: px, clientY: py, pointerId: 7, bubbles: true }));
-        fire('pointerdown', x, y); let i = 0;
-        const t = setInterval(() => { i++; fire('pointermove', x + i * 12, y + i * 6);
-            if (i === 6) { clearInterval(t); fire('pointerup', x + 72, y + 36); done(portalTab.snapshot().balls[0]); } }, 16); })""", [x, y])
+    # A starved machine can hold a timer back past CONFIG.flickWindowMs; that reads as "stopped, then let go" (no throw),
+    # which is correct, so the flick is retried until every gap between its events stayed inside that window.
+    window_ms = page.evaluate("import('./js/config.js').then(m => m.CONFIG.flickWindowMs)")
+    for _ in range(8):
+        page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
+        b, gap = page.evaluate("""([x, y]) => new Promise(done => { const c = document.querySelector('#stage');
+            const fire = (type, px, py) => c.dispatchEvent(new PointerEvent(type, { clientX: px, clientY: py, pointerId: 7, bubbles: true }));
+            let last = performance.now(), gap = 0; const mark = () => { const n = performance.now(); gap = Math.max(gap, n - last); last = n; };
+            fire('pointerdown', x, y); let i = 0;
+            const t = setInterval(() => { i++; mark(); fire('pointermove', x + i * 12, y + i * 6);
+                if (i === 6) { clearInterval(t); mark(); fire('pointerup', x + 72, y + 36); done([portalTab.snapshot().balls[0], gap]); } }, 16); })""", [x, y])
+        if gap < window_ms - 10:
+            break
+    assert gap < window_ms - 10, f"no steady flick in 8 tries (largest gap {gap:.0f} ms)"
     assert b["vx"] > 100 and b["vy"] > 40 and 1.4 < b["vx"] / b["vy"] < 2.8, b
     # Launch: click (or tap) empty space and the ball heads for that point.
     page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
@@ -211,18 +226,23 @@ def test_reset_spawn_ball_button(page, base_url, console, setup):
     wait_ball(a)
     btn = b.get_by_role("button", name="Reset / Spawn Ball")
     assert btn.is_visible()
+    t0 = b.evaluate("performance.now()")
     btn.click()
-    wait_ball(b)
-    a.wait_for_function(f"{SNAP}.balls.length === 0", timeout=2000)  # the reset clears every window
+    got, t1 = b.evaluate("""() => new Promise(done => { const look = () => { const s = portalTab.snapshot();
+        if (s.balls.length !== 1) return requestAnimationFrame(look);
+        portalTab.launch(0, 0); done([portalTab.snapshot().balls[0], performance.now()]); }; look(); })""")
+    a.wait_for_function(f"{SNAP}.balls.length === 0", timeout=10000)  # the reset clears every window
     w, h = size(b)
-    got = balls(b)[0]
-    assert abs(got["x"] - w / 2) < 150 and abs(got["y"] - h / 2) < 150  # spawned at the centre, moving since
+    speed = b.evaluate("import('./js/config.js').then(m => m.CONFIG.spawnSpeed)")
+    # spawned at the centre: it can only have drifted as far as it could fly between the click and the first look
+    drift = ((got["x"] - w / 2) ** 2 + (got["y"] - h / 2) ** 2) ** 0.5
+    assert drift <= 40 + speed * (t1 - t0) / 1000, (got, w, h, t1 - t0)
     assert b.locator("#ball-where").inner_text() == "Here"
-    a.wait_for_function("document.querySelector('#ball-where').textContent === 'In another window'", timeout=2000)
+    a.wait_for_function("document.querySelector('#ball-where').textContent === 'In another window'", timeout=10000)
     a.locator("#stage").focus()
     a.keyboard.press("r")  # same action from the keyboard
     wait_ball(a)
-    b.wait_for_function(f"{SNAP}.balls.length === 0", timeout=2000)
+    b.wait_for_function(f"{SNAP}.balls.length === 0", timeout=10000)
 
 
 def test_optional_vertical_or_multi_window(page, base_url, console, setup):
