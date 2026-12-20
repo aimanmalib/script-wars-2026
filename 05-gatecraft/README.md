@@ -115,7 +115,7 @@ Export, import, auto-save and the presets all use one format, written by `toFile
 | `app`, `version` | Must be `"gatecraft"` and `1`; anything else is refused with a message naming the version |
 | `grid` | Board size the file was saved on (informational; the board is fixed at 48 × 30) |
 | `parts[].id` | `p` + digits, unique across parts and wires |
-| `parts[].type` | One of `AND`, `OR`, `XOR`, `NOT`, `NAND`, `NOR`, `INPUT`, `LED` |
+| `parts[].type` | One of `AND`, `OR`, `XOR`, `NOT`, `NAND`, `NOR`, `INPUT`, `LED`, `CLOCK`; a `CLOCK` has no inputs and flips its output every `clockHalfTicks` ticks (5, set in `js/config.js`) |
 | `parts[].x`, `y` | Top-left grid cell; the 4 × 3 footprint must sit on the board and not overlap another part |
 | `parts[].out` | Last output (0 or 1), so a latch keeps what it remembered across a reload |
 | `parts[].on` | Toggle position (0 or 1); only read for `INPUT` |
