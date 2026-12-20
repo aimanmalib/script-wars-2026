@@ -120,17 +120,18 @@ def test_click_and_flick_launch(open_page, setup):
     page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
     # Flick: grab the ball, drag right and down at a steady pace, let go. Pointer events are sent in the page so the
     # pace is exact even when the test machine is busy.
-    # A starved machine can hold a timer back past CONFIG.flickWindowMs; that reads as "stopped, then let go" (no throw),
-    # which is correct, so the flick is retried until every gap between its events stayed inside that window.
+    # The events are paced by a short spin on performance.now(), not by timers: a starved machine holds timers back past
+    # CONFIG.flickWindowMs, which reads as "stopped, then let go" (no throw). A flick the OS still interrupted is retried.
     window_ms = page.evaluate("import('./js/config.js').then(m => m.CONFIG.flickWindowMs)")
     for _ in range(8):
         page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
         b, gap = page.evaluate("""([x, y]) => new Promise(done => { const c = document.querySelector('#stage');
             const fire = (type, px, py) => c.dispatchEvent(new PointerEvent(type, { clientX: px, clientY: py, pointerId: 7, bubbles: true }));
             let last = performance.now(), gap = 0; const mark = () => { const n = performance.now(); gap = Math.max(gap, n - last); last = n; };
-            fire('pointerdown', x, y); let i = 0;
-            const t = setInterval(() => { i++; mark(); fire('pointermove', x + i * 12, y + i * 6);
-                if (i === 6) { clearInterval(t); mark(); fire('pointerup', x + 72, y + 36); done([portalTab.snapshot().balls[0], gap]); } }, 16); })""", [x, y])
+            const wait = (ms) => { const until = performance.now() + ms; while (performance.now() < until); };
+            fire('pointerdown', x, y);
+            for (let i = 1; i <= 6; i++) { wait(16); mark(); fire('pointermove', x + i * 12, y + i * 6); }
+            wait(16); mark(); fire('pointerup', x + 72, y + 36); done([portalTab.snapshot().balls[0], gap]); })""", [x, y])
         if gap < window_ms - 10:
             break
     assert gap < window_ms - 10, f"no steady flick in 8 tries (largest gap {gap:.0f} ms)"
