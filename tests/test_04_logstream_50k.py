@@ -50,22 +50,28 @@ def frame(page):
 
 
 def search(page, text):
+    """Types a query and waits for the count to settle: a match count for a query, no count once the box is cleared."""
     page.locator("#q").fill(text)
-    page.wait_for_function("t => /match|No matches/.test(document.querySelector('#match-count').textContent)", arg=text)
+    page.wait_for_function("t => /match|No matches/.test(document.querySelector('#match-count').textContent) === (t !== '')", arg=text)
     frame(page)
+
+
+TOTAL_AT = "[Number(document.querySelector('#stat-total').textContent.replace(/[^\\d]/g, '')), performance.now()]"
 
 
 def test_load_50k_and_stream_25_per_second(open_page, setup):
     """CP1: Load 50,000 initial logs and stream 25 new logs per second without freezing the UI thread."""
     page = ready(open_page)
     frame(page)
-    first = num(page, "#stat-total")
+    first, t0 = page.evaluate(TOTAL_AT)
     assert first >= 50000
     # Longest gap between animation frames over two seconds of streaming: a frozen thread shows up here.
     gap = page.evaluate(WORST_FRAME_GAP)
     frame(page)
-    gained = num(page, "#stat-total") - first
-    assert 35 <= gained <= 75, f"expected about 50 logs in 2 s, got {gained}"
+    total, t1 = page.evaluate(TOTAL_AT)
+    # rate against the page's own clock: on a busy machine the window runs past 2 s, and the stream keeps its pace
+    rate = (total - first) / ((t1 - t0) / 1000)
+    assert 17.5 <= rate <= 37.5, f"expected about 25 logs a second, got {rate:.1f} ({total - first} in {(t1 - t0) / 1000:.2f} s)"
     # A page that freezes while streaming freezes in every window; one stall of a busy shared host does not repeat.
     if gap >= 400:
         gap = min(gap, page.evaluate(WORST_FRAME_GAP))
