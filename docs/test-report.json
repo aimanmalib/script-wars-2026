@@ -1,8 +1,8 @@
 {
- "passed": 190,
+ "passed": 238,
  "failed": 0,
- "skipped": 96,
- "pending": 96,
+ "skipped": 48,
+ "pending": 48,
  "skipped_other": 0,
  "configs": 4,
  "setups": [
@@ -17,7 +17,7 @@
    "passed": 8
   },
   "tests/test_01_cadence_lock.py": {
-   "skipped": 48
+   "passed": 48
   },
   "tests/test_02_pixel_replay.py": {
    "skipped": 44
@@ -58,8 +58,17 @@
   "tests/test_00_contoh.py|webkit-iphone13": {
    "passed": 2
   },
-  "tests/test_01_cadence_lock.py|-": {
-   "skipped": 48
+  "tests/test_01_cadence_lock.py|chromium-1280": {
+   "passed": 12
+  },
+  "tests/test_01_cadence_lock.py|chromium-360": {
+   "passed": 12
+  },
+  "tests/test_01_cadence_lock.py|chromium-768": {
+   "passed": 12
+  },
+  "tests/test_01_cadence_lock.py|webkit-iphone13": {
+   "passed": 12
   },
   "tests/test_02_pixel_replay.py|-": {
    "skipped": 44
