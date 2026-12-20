@@ -118,23 +118,15 @@ def test_click_and_flick_launch(open_page, setup):
     w, h = size(page)
     x, y = w / 2, h - 140
     page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
-    # Flick: grab the ball, drag right and down at a steady pace, let go. Pointer events are sent in the page so the
-    # pace is exact even when the test machine is busy.
-    # The events are paced by a short spin on performance.now(), not by timers: a starved machine holds timers back past
-    # CONFIG.flickWindowMs, which reads as "stopped, then let go" (no throw). A flick the OS still interrupted is retried.
-    window_ms = page.evaluate("import('./js/config.js').then(m => m.CONFIG.flickWindowMs)")
-    for _ in range(8):
-        page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
-        b, gap = page.evaluate("""([x, y]) => new Promise(done => { const c = document.querySelector('#stage');
-            const fire = (type, px, py) => c.dispatchEvent(new PointerEvent(type, { clientX: px, clientY: py, pointerId: 7, bubbles: true }));
-            let last = performance.now(), gap = 0; const mark = () => { const n = performance.now(); gap = Math.max(gap, n - last); last = n; };
-            const wait = (ms) => { const until = performance.now() + ms; while (performance.now() < until); };
-            fire('pointerdown', x, y);
-            for (let i = 1; i <= 6; i++) { wait(16); mark(); fire('pointermove', x + i * 12, y + i * 6); }
-            wait(16); mark(); fire('pointerup', x + 72, y + 36); done([portalTab.snapshot().balls[0], gap]); })""", [x, y])
-        if gap < window_ms - 10:
-            break
-    assert gap < window_ms - 10, f"no steady flick in 8 tries (largest gap {gap:.0f} ms)"
+    # Flick: grab the ball, drag right and down at a steady pace, let go. Pointer events are sent in the page, and each
+    # carries its own timeStamp (16 ms apart, the way a 60 Hz screen reports them), so the throw speed the page reads
+    # does not depend on how busy the test machine is: the page measures a flick by event time stamps, not by the clock.
+    b = page.evaluate("""([x, y]) => { const c = document.querySelector('#stage'), t0 = performance.now();
+        const fire = (type, px, py, t) => { const e = new PointerEvent(type, { clientX: px, clientY: py, pointerId: 7, bubbles: true });
+            Object.defineProperty(e, 'timeStamp', { value: t0 + t }); c.dispatchEvent(e); };
+        fire('pointerdown', x, y, 0);
+        for (let i = 1; i <= 6; i++) fire('pointermove', x + i * 12, y + i * 6, i * 16);
+        fire('pointerup', x + 72, y + 36, 7 * 16); return portalTab.snapshot().balls[0]; }""", [x, y])
     assert b["vx"] > 100 and b["vy"] > 40 and 1.4 < b["vx"] / b["vy"] < 2.8, b
     # Launch: click (or tap) empty space and the ball heads for that point.
     page.evaluate(f"portalTab.place({x}, {y}); portalTab.launch(0, 0)")
