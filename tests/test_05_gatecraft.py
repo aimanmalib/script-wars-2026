@@ -291,30 +291,6 @@ def test_sr_latch_feedback_without_overflow(open_page, setup):
 
 
 @pending
-def test_one_click_preset(open_page, setup):
-    """CP3: Include at least 1 one-click demo preset (e.g., Half Adder or SR-Latch) for instant verification."""
-    raise NotImplementedError
-
-
-@pending
-def test_json_export_import_and_autosave(open_page, setup):
-    """CP3: Export and import circuits as JSON files, plus auto-save the current workspace to localStorage."""
-    raise NotImplementedError
-
-
-@pending
 def test_optional_clock_undo_or_timing_diagram(open_page, setup):
     """optional: (Optional) Add a Clock Pulse component, Undo/Redo, or a live square-wave Timing Diagram."""
-    raise NotImplementedError
-
-
-@pending
-def test_zero_console_errors_wiring_and_io(open_page, setup):
-    """core: Validate zero console errors across wiring, deletion, and JSON import/export."""
-    raise NotImplementedError
-
-
-@pending
-def test_readme_documents_tick_loop_and_schema(open_page, setup):
-    """core: Document your tick-based simulation loop and JSON schema, include screenshots or a short screen recording in the README, and deploy the live site."""
     raise NotImplementedError

@@ -93,8 +93,41 @@ export function createCircuit() {
     return true;
   }
 
+  /** Plain-data copy of the board: what export and auto-save write. Wire values are left out; they follow part outputs. */
+  function snapshot() {
+    return {
+      parts: [...parts.values()].map(({ id, type, x, y, out, on, label }) => ({ id, type, x, y, out, on, ...(label ? { label } : {}) })),
+      wires: [...wires.values()].map(({ id, from, to, pin }) => ({ id, from, to, pin })),
+    };
+  }
+
+  /**
+   * Replaces the whole board with data that io.js has already checked. Imported ids are kept, and `seq` moves past
+   * the highest number in use, so a part placed after an import can never reuse an imported id.
+   */
+  function restore(data) {
+    for (const id of [...parts.keys()]) remove(id);
+    let top = 0;
+    const num = (id) => Number(id.slice(1));
+    for (const p of data.parts) {
+      const part = { id: p.id, type: p.type, x: p.x, y: p.y, out: p.out ?? 0, on: p.on ?? 0, ...(p.label ? { label: p.label } : {}) };
+      parts.set(part.id, part);
+      top = Math.max(top, num(part.id));
+      emit({ kind: "add", part });
+    }
+    for (const w of data.wires) {
+      const wire = { id: w.id, from: w.from, to: w.to, pin: w.pin, value: parts.get(w.from).out };
+      wires.set(wire.id, wire);
+      top = Math.max(top, num(wire.id));
+      emit({ kind: "connect", wire });
+    }
+    seq = top + 1;
+    emit({ kind: "restore" });
+  }
+
   return {
-    parts, wires, key, add, move, remove, connect, disconnect, inputWire, inputIndex, toggle, freeSlot,
+    parts, wires, key, add, move, remove, connect, disconnect, inputWire, inputIndex, toggle, freeSlot, snapshot, restore,
+    get nextId() { return seq; },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 }

@@ -1,11 +1,12 @@
 // GateCraft entry: wires the circuit model, the SVG board, editing and the tick loop together. Text lives in STRINGS.
-import { $, el } from "../shared/dom.js";
+import { $, el, store } from "../shared/dom.js";
 import { CONFIG, PARTS } from "./js/config.js";
 import { createCircuit } from "./js/circuit.js";
 import { createLoop } from "./js/loop.js";
 import { createBoard } from "./js/board.js";
 import { createInteract } from "./js/interact.js";
 import { partIcon } from "./js/shapes.js";
+import { download, parse, readFile, toFile } from "./js/io.js";
 
 const STRINGS = {
   names: { AND: "AND gate", OR: "OR gate", XOR: "XOR gate", NOT: "NOT gate", NAND: "NAND gate", NOR: "NOR gate", INPUT: "Toggle input", LED: "LED output" },
@@ -17,7 +18,7 @@ const STRINGS = {
   addLabel: (type) => `Add ${STRINGS.names[type]}`,
   level: (v) => (v === "1" || v === 1 ? "high" : "low"),
   pin: (part, pin) => (PARTS[part.type].inputs > 1 ? `input ${pin + 1}` : "its input"),
-  partLabel: (part, state) => `${STRINGS.names[part.type]} ${part.id}, column ${part.x + 1}, row ${part.y + 1}, ${STRINGS.level(state)}`,
+  partLabel: (part, state) => `${STRINGS.names[part.type]} ${part.label ? `${part.label} ` : ""}${part.id}, column ${part.x + 1}, row ${part.y + 1}, ${STRINGS.level(state)}`,
   idle: "Pick a part to add it. Drag parts to move them; click an output pin, then an input pin, to wire them.",
   say: {
     added: (p) => `Added ${STRINGS.names[p.type]} ${p.id}.`,
@@ -37,6 +38,28 @@ const STRINGS = {
     paused: (t) => `Paused at tick ${t}. Step runs one tick at a time.`,
     stepped: (t) => `Tick ${t}. Every gate read the previous tick's wires, then all outputs changed together.`,
     speed: (n) => `Tick speed ${STRINGS.rateLong(n)}.`,
+    preset: (p) => `Loaded the ${p.name} demo. ${p.hint}`,
+    exported: (n) => `Exported the board as ${n}.`,
+    imported: (name, parts, wires) => `Imported ${name}: ${parts} part${parts === 1 ? "" : "s"} and ${wires} wire${wires === 1 ? "" : "s"}.`,
+    importFailed: (name, why, at) => `${name} was not imported: ${STRINGS.importErrors[why](at)} The board is unchanged.`,
+    restored: (parts) => `Restored your last board from this browser (${parts} part${parts === 1 ? "" : "s"}).`,
+  },
+  saved: "Auto-saved in this browser.",
+  notSaved: "Auto-save is off: this browser blocks storage. Export JSON to keep your board.",
+  importErrors: {
+    json: () => "it is not valid JSON.",
+    format: () => "it is not a GateCraft circuit file.",
+    version: (v) => `it uses format version ${v}, and this bench reads version 1.`,
+    id: (at) => `${at || "an entry"} has a missing or repeated id.`,
+    type: (at) => `${at} is not a known part type.`,
+    place: (at) => `${at} sits off the board.`,
+    bit: (at) => `${at} has a signal value other than 0 or 1.`,
+    label: (at) => `${at} has a label that is too long.`,
+    overlap: (at) => `${at} overlaps another part.`,
+    wire: (at) => `${at} joins pins that do not exist.`,
+    driven: (at) => `${at} feeds an input that already has a wire.`,
+    size: () => "the file is too large for a circuit.",
+    read: () => "the file could not be read.",
   },
 };
 
@@ -120,7 +143,56 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
 });
 
-status.textContent = STRINGS.idle;
+// Presets, JSON export / import and auto-save. Every load goes through parse()/check() in js/io.js first.
+const saved = $("#saved");
+let saveTimer = 0;
+function save() {
+  clearTimeout(saveTimer);
+  saved.textContent = store.set(CONFIG.storageKey, toFile(circuit)) ? STRINGS.saved : STRINGS.notSaved;
+}
+circuit.on(() => { clearTimeout(saveTimer); saveTimer = setTimeout(save, CONFIG.autosaveMs); });
+addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+
+function load(data) {
+  interact.cancelWire();
+  interact.select(null);
+  circuit.restore(data);
+  board.paint();
+  save();
+}
+
+$("#export").addEventListener("click", () => { download(circuit); say("exported", CONFIG.exportName); });
+const fileIn = $("#import-file");
+$("#import").addEventListener("click", () => fileIn.click());
+fileIn.addEventListener("change", async () => {
+  const file = fileIn.files[0];
+  fileIn.value = "";
+  if (!file) return;
+  const result = await readFile(file);
+  if (!result.ok) return say("importFailed", file.name, result.why, result.at);
+  load(result.data);
+  say("imported", file.name, circuit.parts.size, circuit.wires.size);
+});
+
+const presetBox = $("#presets");
+fetch(CONFIG.presets).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
+  for (const preset of list) {
+    const result = parse(JSON.stringify(preset.circuit));
+    if (!result.ok) continue;
+    const btn = el("button", { type: "button", class: "line", "data-preset": preset.id }, partIcon(preset.icon), preset.button);
+    btn.addEventListener("click", () => { load(result.data); say("preset", preset); });
+    presetBox.append(btn);
+  }
+  presetBox.dataset.ready = "";
+});
+
+const kept = parse(JSON.stringify(store.get(CONFIG.storageKey)));
+if (kept.ok && kept.data.parts.length) {
+  circuit.restore(kept.data);
+  say("restored", circuit.parts.size);
+  saved.textContent = STRINGS.saved;
+} else status.textContent = STRINGS.idle;
 board.paint();
 loop.start();
 document.documentElement.dataset.ready = "";

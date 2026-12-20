@@ -42,7 +42,8 @@ export function createBoard(root, circuit, label) {
     inputs.forEach((p, i) => pins.push(pinNode(p, "in", i)));
     if (output) pins.push(pinNode(output, "out", "out"));
     g.append(svg("rect", { class: "hitbox", x: 4, y: 2, width: CONFIG.partW * C - 8, height: CONFIG.partH * C - 4, rx: 8 }),
-      node, svg("rect", { class: "sel", x: -3, y: -3, width: CONFIG.partW * C + 6, height: CONFIG.partH * C + 6, rx: 10 }), ...pins);
+      node, ...(part.label ? [Object.assign(svg("text", { class: "label", x: (CONFIG.partW * C) / 2, y: -7, "text-anchor": "middle" }), { textContent: part.label })] : []),
+      svg("rect", { class: "sel", x: -3, y: -3, width: CONFIG.partW * C + 6, height: CONFIG.partH * C + 6, rx: 10 }), ...pins);
     partsLayer.append(g);
     partEls.set(part.id, { g, value, pins });
     place(part);

@@ -22,7 +22,7 @@ body { display: flex; flex-direction: column; }
 .lede { margin-top: var(--s3); color: var(--muted); max-width: 60ch; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); }
 
 .lab { padding-bottom: var(--s7); display: grid; gap: var(--s4); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1180px) { .lab { grid-template-columns: 10.5rem minmax(0, 1fr); align-items: start; } }
+@media (min-width: 1180px) { .lab { grid-template-columns: 11.5rem minmax(0, 1fr); align-items: start; } }
 
 /* parts bin */
 .tools { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: stretch; }
@@ -43,6 +43,21 @@ body { display: flex; flex-direction: column; }
 .icon .tag, .icon .value { display: none; }
 .ghost { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); padding-inline: var(--s4); border-radius: var(--radius); font-weight: 600; background: transparent; border: 1px solid var(--line); color: var(--fg); }
 .ghost:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+
+/* demo circuits, export / import */
+.files { display: grid; gap: var(--s2); flex: 1 1 100%; align-content: start; }
+.tools-head { margin-top: var(--s2); font-size: 0.92rem; font-weight: 700; letter-spacing: 0; color: var(--muted); }
+.presets, .io { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.presets:empty { display: none; }
+.line {
+  display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s3); flex: 1 1 10rem;
+  border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--fg); font-weight: 600; text-align: left;
+}
+.line:hover { border-color: var(--fg); }
+.line:active { transform: translateY(1px); }
+.line .icon { flex: none; width: 30px; height: 23px; }
+.saved { color: var(--muted); font-size: 0.85rem; min-height: 1.3em; }
+@media (min-width: 1180px) { .presets, .io { flex-direction: column; } .line { flex: none; } }
 
 /* simulation controls */
 .sim { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
@@ -83,6 +98,7 @@ body { display: flex; flex-direction: column; }
 .part .lead, .part .outline { stroke: var(--bench-fg); stroke-width: 2; fill: none; }
 .part[data-state="1"] .lead-out { stroke: var(--hi); stroke-width: 3; }
 .part .tag { fill: var(--bench-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; pointer-events: none; }
+.part .label { fill: var(--pick); font-size: 12px; font-weight: 700; pointer-events: none; }
 .part .value { fill: var(--bench-fg); font-size: 16px; font-weight: 700; pointer-events: none; }
 .part[data-type="INPUT"] .knob { fill: var(--lo); stroke: none; }
 .part[data-type="INPUT"][data-state="1"] .knob { fill: var(--hi); }

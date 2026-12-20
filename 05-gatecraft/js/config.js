@@ -15,6 +15,13 @@ export const CONFIG = {
   dragThreshold: 4,    // px a pointer must travel before a press becomes a drag
   pinHit: 12,          // px radius of a pin's invisible hit circle
   wireHit: 14,         // px width of a wire's invisible hit stroke
+  storageKey: "gatecraft.board.v1", // localStorage key of the auto-saved board
+  autosaveMs: 250,     // wait this long after the last edit before auto-saving
+  exportName: "gatecraft-circuit.json",
+  maxImportBytes: 200000, // larger files are refused before they are read
+  maxLabel: 12,        // longest part label an imported file may carry
+  revokeMs: 1000,      // keep an export's object URL alive this long after the download starts
+  presets: "data/presets.json", // the one-click demo circuits
 };
 
 /** Part types: inputs = input pin count, output = has an output pin. Order = order of the parts bin. */

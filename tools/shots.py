@@ -4,7 +4,7 @@
     python3 tools/shots.py 04-logstream-50k --search timeout
 
 Writes <mission>/assets/desktop-light.jpg, desktop-dark.jpg (Chromium 1280x800) and phone-dark.jpg (WebKit iPhone 13).
-With --search, types the text into #q and presses Next match before the capture.
+With --search, types the text into #q and presses Next match before the capture. Each --click selector is clicked in order.
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("mission")
     ap.add_argument("--search", default="")
+    ap.add_argument("--click", action="append", default=[], help="CSS selector to click before the capture (repeatable, in order)")
     ap.add_argument("--wait", type=int, default=2500, help="ms to let the page stream before the capture")
     args = ap.parse_args()
     out = ROOT / args.mission / "assets"
@@ -52,6 +53,9 @@ def main() -> int:
                 page.wait_for_timeout(400)
                 page.locator("#next").click()
                 page.wait_for_timeout(300)
+            for sel in args.click:
+                page.locator(sel).first.click()
+                page.wait_for_timeout(400)
             page.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=82, full_page=name.startswith("phone"))
             browser.close()
             print(out / f"{name}.jpg")

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "sr-latch",
+    "name": "SR latch",
+    "button": "Load SR latch",
+    "icon": "NOR",
+    "hint": "S sets Q to 1, R resets it to 0. Release either and Q keeps its value.",
+    "circuit": {
+      "app": "gatecraft",
+      "version": 1,
+      "parts": [
+        { "id": "p1", "type": "INPUT", "x": 2, "y": 4, "out": 0, "on": 0, "label": "S" },
+        { "id": "p2", "type": "INPUT", "x": 2, "y": 16, "out": 0, "on": 0, "label": "R" },
+        { "id": "p3", "type": "NOR", "x": 16, "y": 4, "out": 1, "on": 0, "label": "Q'" },
+        { "id": "p4", "type": "NOR", "x": 16, "y": 16, "out": 0, "on": 0, "label": "Q" },
+        { "id": "p5", "type": "LED", "x": 30, "y": 4, "out": 1, "on": 0, "label": "Q'" },
+        { "id": "p6", "type": "LED", "x": 30, "y": 16, "out": 0, "on": 0, "label": "Q" }
+      ],
+      "wires": [
+        { "id": "w7", "from": "p1", "to": "p3", "pin": 0 },
+        { "id": "w8", "from": "p2", "to": "p4", "pin": 1 },
+        { "id": "w9", "from": "p3", "to": "p4", "pin": 0 },
+        { "id": "w10", "from": "p4", "to": "p3", "pin": 1 },
+        { "id": "w11", "from": "p3", "to": "p5", "pin": 0 },
+        { "id": "w12", "from": "p4", "to": "p6", "pin": 0 }
+      ]
+    }
+  },
+  {
+    "id": "half-adder",
+    "name": "half adder",
+    "button": "Load half adder",
+    "icon": "XOR",
+    "hint": "Flip A and B. Sum is A XOR B, Carry is A AND B.",
+    "circuit": {
+      "app": "gatecraft",
+      "version": 1,
+      "parts": [
+        { "id": "p1", "type": "INPUT", "x": 2, "y": 4, "out": 0, "on": 0, "label": "A" },
+        { "id": "p2", "type": "INPUT", "x": 2, "y": 16, "out": 0, "on": 0, "label": "B" },
+        { "id": "p3", "type": "XOR", "x": 16, "y": 4, "out": 0, "on": 0, "label": "Sum" },
+        { "id": "p4", "type": "AND", "x": 16, "y": 16, "out": 0, "on": 0, "label": "Carry" },
+        { "id": "p5", "type": "LED", "x": 30, "y": 4, "out": 0, "on": 0, "label": "Sum" },
+        { "id": "p6", "type": "LED", "x": 30, "y": 16, "out": 0, "on": 0, "label": "Carry" }
+      ],
+      "wires": [
+        { "id": "w7", "from": "p1", "to": "p3", "pin": 0 },
+        { "id": "w8", "from": "p2", "to": "p3", "pin": 1 },
+        { "id": "w9", "from": "p1", "to": "p4", "pin": 0 },
+        { "id": "w10", "from": "p2", "to": "p4", "pin": 1 },
+        { "id": "w11", "from": "p3", "to": "p5", "pin": 0 },
+        { "id": "w12", "from": "p4", "to": "p6", "pin": 0 }
+      ]
+    }
+  }
+]
