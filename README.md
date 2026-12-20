@@ -10,9 +10,9 @@
 
 <p align="center"><img src="assets/shots/hub-light.jpg" alt="The hub page in light mode: title, points board and mission list" width="49%"> <img src="assets/shots/hub-dark.jpg" alt="The hub page in dark mode" width="49%"></p>
 
-Solutions for **Script Wars 2026**: five frontend missions built in the 24-hour window with plain HTML, CSS and
-JavaScript, no dependencies. The event is run by GeekHaven and OpenCode at IIIT Allahabad. There are two Easy missions,
-two Moderate and one Difficult. The live hub is published on GitHub Pages when the repository opens.
+Solutions for **Script Wars 2026**: five frontend missions built in the 24-hour window with plain HTML, CSS and JavaScript, no dependencies.
+The event is run by GeekHaven and OpenCode at IIIT Allahabad. There are two Easy missions, two Moderate and one
+Difficult. The live hub is published on GitHub Pages when the repository opens.
 
 ## For judges: what to check in two minutes
 
